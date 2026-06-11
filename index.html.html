@@ -1,0 +1,2362 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>İşletme Yönetim Sistemi - Araç Filtre Stok & Satış</title>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{--primary:#1e3a5f;--accent:#f97316;--profit:#10b981;--loss:#ef4444;--warning:#f59e0b;--bg:#f3f4f6;--card:#ffffff;--text:#1f2937;--muted:#6b7280;--border:#e5e7eb;}
+*{box-sizing:border-box;}body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:var(--bg);color:var(--text);margin:0;min-height:100vh;}
+.login-bg{background:linear-gradient(135deg,#1e3a5f 0%,#0f172a 100%);min-height:100vh;display:flex;align-items:center;justify-content:center;}
+.login-card{background:var(--card);padding:2.5rem;border-radius:1rem;box-shadow:0 20px 60px rgba(0,0,0,0.3);width:100%;max-width:420px;text-align:center;}
+.login-card h1{color:var(--primary);font-size:1.5rem;margin-bottom:0.5rem;}
+.login-card p{color:var(--muted);margin-bottom:1.5rem;}
+.login-card input{width:100%;padding:0.75rem 1rem;border:1px solid var(--border);border-radius:0.5rem;margin-bottom:1rem;font-size:1rem;transition:border-color 0.2s;}
+.login-card input:focus{outline:none;border-color:var(--primary);}
+.login-card button{width:100%;padding:0.75rem;background:var(--primary);color:white;border:none;border-radius:0.5rem;font-size:1rem;cursor:pointer;transition:background 0.2s;}
+.login-card button:hover{background:#152a45;}
+.brand-logo{display:block;width:100%;height:auto;object-fit:contain;}
+.login-logo{margin:0 auto 1rem;max-width:300px;}
+.sidebar-logo{margin:0 auto 0.75rem;max-width:190px;filter:drop-shadow(0 8px 16px rgba(0,0,0,0.22));}
+.app-container{display:none;min-height:100vh;}
+.sidebar{width:260px;background:var(--primary);color:white;position:fixed;top:0;left:0;bottom:0;overflow-y:auto;z-index:100;transition:transform 0.3s;}
+.sidebar-header{padding:1.5rem;border-bottom:1px solid rgba(255,255,255,0.1);text-align:center;}
+.sidebar-header h2{font-size:1.1rem;margin:0.5rem 0 0;}
+.sidebar-header i{font-size:2.5rem;color:var(--accent);}
+.nav-item{display:flex;align-items:center;padding:0.875rem 1.5rem;cursor:pointer;transition:background 0.2s,border-left 0.2s;border-left:3px solid transparent;text-decoration:none;color:rgba(255,255,255,0.85);font-size:0.95rem;}
+.nav-item:hover{background:rgba(255,255,255,0.08);color:white;}
+.nav-item.active{background:rgba(255,255,255,0.12);border-left-color:var(--accent);color:white;font-weight:600;}
+.nav-item i{width:24px;text-align:center;margin-right:0.75rem;font-size:1rem;}
+.sidebar-footer{padding:1rem 1.5rem;border-top:1px solid rgba(255,255,255,0.1);font-size:0.75rem;color:rgba(255,255,255,0.5);text-align:center;}
+.main-content{margin-left:260px;padding:1.5rem;min-height:100vh;transition:margin-left 0.3s;}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;}
+.topbar h1{font-size:1.5rem;color:var(--primary);margin:0;}
+.topbar-right{display:flex;align-items:center;gap:1rem;}
+.user-badge{background:var(--primary);color:white;padding:0.5rem 1rem;border-radius:2rem;font-size:0.875rem;display:flex;align-items:center;gap:0.5rem;}
+.btn-logout{background:var(--loss);color:white;border:none;padding:0.5rem 1rem;border-radius:0.5rem;cursor:pointer;font-size:0.875rem;transition:background 0.2s;}
+.btn-logout:hover{background:#dc2626;}
+.menu-toggle{display:none;background:var(--primary);color:white;border:none;padding:0.5rem 0.75rem;border-radius:0.5rem;cursor:pointer;font-size:1rem;}
+.card{background:var(--card);border-radius:0.75rem;box-shadow:0 1px 3px rgba(0,0,0,0.08);padding:1.25rem;margin-bottom:1.25rem;}
+.card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;border-bottom:1px solid var(--border);padding-bottom:0.75rem;}
+.card-title{font-size:1.1rem;font-weight:600;color:var(--primary);margin:0;}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin-bottom:1.5rem;}
+.kpi-card{background:var(--card);border-radius:0.75rem;padding:1.25rem;box-shadow:0 1px 3px rgba(0,0,0,0.08);display:flex;align-items:center;gap:1rem;transition:transform 0.2s,box-shadow 0.2s;}
+.kpi-card:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,0.1);}
+.kpi-icon{width:48px;height:48px;border-radius:0.75rem;display:flex;align-items:center;justify-content:center;font-size:1.25rem;color:white;flex-shrink:0;}
+.kpi-icon.blue{background:#3b82f6;}.kpi-icon.green{background:var(--profit);}.kpi-icon.red{background:var(--loss);}.kpi-icon.orange{background:var(--accent);}.kpi-icon.yellow{background:var(--warning);}.kpi-icon.purple{background:#8b5cf6;}.kpi-icon.teal{background:#14b8a6;}.kpi-icon.indigo{background:#6366f1;}
+.kpi-label{font-size:0.8rem;color:var(--muted);margin-bottom:0.25rem;}
+.kpi-value{font-size:1.3rem;font-weight:700;color:var(--text);}
+.kpi-value.profit{color:var(--profit);}.kpi-value.loss{color:var(--loss);}.kpi-value.warning{color:var(--warning);}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;}
+.form-group{display:flex;flex-direction:column;}
+.form-group label{font-size:0.85rem;font-weight:500;color:var(--muted);margin-bottom:0.375rem;}
+.form-group input,.form-group select,.form-group textarea{padding:0.625rem 0.875rem;border:1px solid var(--border);border-radius:0.5rem;font-size:0.95rem;transition:border-color 0.2s,box-shadow 0.2s;font-family:inherit;}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(30,58,95,0.1);}
+.form-group input.error,.form-group select.error{border-color:var(--loss);}
+.error-msg{color:var(--loss);font-size:0.75rem;margin-top:0.25rem;display:none;}
+.form-group input.error+.error-msg{display:block;}
+.form-group textarea{resize:vertical;min-height:80px;}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:0.5rem;padding:0.625rem 1.25rem;border-radius:0.5rem;font-size:0.95rem;font-weight:500;cursor:pointer;border:none;transition:all 0.2s;}
+.btn-primary{background:var(--primary);color:white;}.btn-primary:hover{background:#152a45;}
+.btn-success{background:var(--profit);color:white;}.btn-success:hover{background:#059669;}
+.btn-danger{background:var(--loss);color:white;}.btn-danger:hover{background:#dc2626;}
+.btn-warning{background:var(--warning);color:white;}.btn-warning:hover{background:#d97706;}
+.btn-secondary{background:var(--border);color:var(--text);}.btn-secondary:hover{background:#d1d5db;}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text);}.btn-outline:hover{background:var(--bg);}
+.btn-sm{padding:0.375rem 0.75rem;font-size:0.85rem;}
+.btn-group{display:flex;gap:0.5rem;flex-wrap:wrap;}
+.table-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:0.9rem;}
+th,td{padding:0.75rem;text-align:left;border-bottom:1px solid var(--border);}
+th{background:#f8fafc;font-weight:600;color:var(--primary);font-size:0.8rem;text-transform:uppercase;letter-spacing:0.025em;cursor:pointer;user-select:none;white-space:nowrap;}
+th:hover{background:#f1f5f9;}
+th i{margin-left:0.25rem;font-size:0.7rem;color:var(--muted);}
+tbody tr:hover{background:#f8fafc;}
+tbody tr:last-child td{border-bottom:none;}
+.total-row{background:#f1f5f9;font-weight:600;}
+.total-row td{border-top:2px solid var(--border);border-bottom:none;}
+.badge{display:inline-block;padding:0.25rem 0.5rem;border-radius:0.375rem;font-size:0.75rem;font-weight:500;}
+.badge-success{background:#d1fae5;color:#065f46;}.badge-danger{background:#fee2e2;color:#991b1b;}.badge-warning{background:#fef3c7;color:#92400e;}.badge-info{background:#dbeafe;color:#1e40af;}.badge-secondary{background:var(--bg);color:var(--muted);}
+.action-btns{display:flex;gap:0.375rem;}
+.action-btn{width:28px;height:28px;border-radius:0.375rem;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:0.8rem;transition:background 0.2s;}
+.action-btn.edit{background:#dbeafe;color:#1e40af;}.action-btn.edit:hover{background:#bfdbfe;}
+.action-btn.delete{background:#fee2e2;color:#991b1b;}.action-btn.delete:hover{background:#fecaca;}
+.action-btn.view{background:#f3f4f6;color:var(--muted);}.action-btn.view:hover{background:#e5e7eb;}
+.pagination{display:flex;align-items:center;justify-content:center;gap:0.25rem;margin-top:1rem;}
+.pagination button{min-width:32px;height:32px;border:1px solid var(--border);background:white;border-radius:0.375rem;cursor:pointer;font-size:0.85rem;transition:all 0.2s;}
+.pagination button:hover:not(:disabled){background:var(--bg);border-color:var(--primary);}
+.pagination button.active{background:var(--primary);color:white;border-color:var(--primary);}
+.pagination button:disabled{opacity:0.5;cursor:not-allowed;}
+.toast-container{position:fixed;top:1rem;right:1rem;z-index:9999;display:flex;flex-direction:column;gap:0.5rem;}
+.toast{background:white;border-radius:0.5rem;padding:1rem 1.25rem;box-shadow:0 10px 30px rgba(0,0,0,0.15);display:flex;align-items:center;gap:0.75rem;min-width:280px;animation:slideIn 0.3s ease,fadeOut 0.3s ease 2.7s forwards;border-left:4px solid;}
+.toast.success{border-left-color:var(--profit);}.toast.error{border-left-color:var(--loss);}.toast.warning{border-left-color:var(--warning);}.toast.info{border-left-color:#3b82f6;}
+.toast-icon{font-size:1.1rem;}.toast.success .toast-icon{color:var(--profit);}.toast.error .toast-icon{color:var(--loss);}.toast.warning .toast-icon{color:var(--warning);}.toast.info .toast-icon{color:#3b82f6;}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0;}to{transform:translateX(0);opacity:1;}}
+@keyframes fadeOut{to{opacity:0;transform:translateX(100%);}}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:2000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.2s;}
+.modal-overlay.active{opacity:1;pointer-events:all;}
+.modal{background:white;border-radius:0.75rem;width:90%;max-width:500px;max-height:90vh;overflow-y:auto;transform:scale(0.95);transition:transform 0.2s;box-shadow:0 20px 60px rgba(0,0,0,0.2);}
+.modal-overlay.active .modal{transform:scale(1);}
+.modal-header{padding:1.25rem;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.modal-header h3{margin:0;font-size:1.1rem;color:var(--primary);}
+.modal-close{background:none;border:none;font-size:1.25rem;cursor:pointer;color:var(--muted);}
+.modal-body{padding:1.25rem;}
+.modal-footer{padding:1rem 1.25rem;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:0.5rem;}
+.chart-container{position:relative;width:100%;height:280px;margin:1rem 0;}
+.chart-container canvas{width:100%;height:100%;}
+.chart-legend{display:flex;justify-content:center;gap:1rem;margin-top:0.5rem;flex-wrap:wrap;}
+.legend-item{display:flex;align-items:center;gap:0.375rem;font-size:0.8rem;}
+.legend-color{width:12px;height:12px;border-radius:2px;}
+.empty-state{text-align:center;padding:3rem 1rem;color:var(--muted);}
+.empty-state i{font-size:3rem;margin-bottom:1rem;opacity:0.5;}
+.empty-state p{font-size:1rem;margin:0;}
+.page{display:none;animation:fadeIn 0.3s ease;}
+.page.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+@media print{.sidebar,.topbar,.menu-toggle,.btn-group,.action-btns,.pagination,.toast-container,.modal-overlay{display:none !important;}.main-content{margin-left:0;padding:0;}.page{display:none !important;}.page.active{display:block !important;}.card{box-shadow:none;border:1px solid #ddd;break-inside:avoid;}body{background:white;}}
+@media (max-width:1024px){.sidebar{transform:translateX(-100%);}.sidebar.open{transform:translateX(0);}.main-content{margin-left:0;}.menu-toggle{display:block;}.kpi-grid{grid-template-columns:repeat(auto-fit,minmax(180px,1fr));}}
+@media (max-width:640px){.kpi-grid{grid-template-columns:1fr;}.form-grid{grid-template-columns:1fr;}.topbar{flex-direction:column;align-items:flex-start;gap:0.75rem;}.main-content{padding:1rem;}}
+.filters-bar{display:flex;gap:0.75rem;flex-wrap:wrap;margin-bottom:1rem;align-items:end;}
+.filters-bar .form-group{margin-bottom:0;}
+.filters-bar input,.filters-bar select{min-width:160px;}
+.summary-boxes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-bottom:1.5rem;}
+.summary-box{background:linear-gradient(135deg,var(--primary) 0%,#2c5282 100%);color:white;padding:1.25rem;border-radius:0.75rem;text-align:center;}
+.summary-box.profit{background:linear-gradient(135deg,#059669 0%,#10b981 100%);}.summary-box.loss{background:linear-gradient(135deg,#dc2626 0%,#ef4444 100%);}.summary-box.warning{background:linear-gradient(135deg,#d97706 0%,#f59e0b 100%);}
+.summary-box .sb-label{font-size:0.8rem;opacity:0.9;margin-bottom:0.5rem;}.summary-box .sb-value{font-size:1.5rem;font-weight:700;}
+.auto-calc{background:#f0f9ff;border:1px dashed #bae6fd;border-radius:0.5rem;padding:0.625rem 0.875rem;font-weight:600;color:#0369a1;font-size:0.95rem;}
+.file-upload{border:2px dashed var(--border);border-radius:0.75rem;padding:2rem;text-align:center;cursor:pointer;transition:border-color 0.2s;}
+.file-upload:hover{border-color:var(--primary);}.file-upload i{font-size:2rem;color:var(--muted);margin-bottom:0.5rem;}
+.metric-note{font-size:0.8rem;color:var(--muted);margin-top:0.35rem;}
+.capital-breakdown{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0.75rem;}
+.capital-breakdown-item{border:1px solid var(--border);border-radius:0.5rem;padding:0.875rem;background:#f8fafc;}
+.capital-breakdown-item .label{font-size:0.75rem;color:var(--muted);margin-bottom:0.35rem;}
+.capital-breakdown-item .value{font-weight:700;color:var(--primary);}
+.chart-fallback{display:flex;align-items:center;justify-content:center;height:100%;color:var(--muted);font-size:0.9rem;text-align:center;padding:1rem;}
+::-webkit-scrollbar{width:8px;height:8px;}::-webkit-scrollbar-track{background:var(--bg);}::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:4px;}::-webkit-scrollbar-thumb:hover{background:#94a3b8;}
+</style>
+<base target="_blank">
+</head>
+<body>
+
+<div id="loginPage" class="login-bg">
+  <div class="login-card">
+    <div class="login-logo"><img src="assets/img/edeman_logo.png" alt="EDEMAN Filtre Çözümleri" class="brand-logo"></div>
+    <h1>İşletme Yönetim Sistemi</h1>
+    <p>Araç Filtre Stok & Satış Takip Programı</p>
+    <form id="loginForm" onsubmit="return false;">
+      <input type="text" id="loginUser" placeholder="Kullanıcı Adı" value="admin" autocomplete="username">
+      <input type="password" id="loginPass" placeholder="Şifre" value="1234" autocomplete="current-password">
+      <button type="submit" id="loginBtn">Giriş Yap</button>
+    </form>
+    <p style="margin-top:1rem;font-size:0.8rem;color:var(--muted);">Varsayılan: admin / 1234</p>
+  </div>
+</div>
+
+<div id="appContainer" class="app-container">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <img src="assets/img/edeman_logo.png" alt="EDEMAN Filtre Çözümleri" class="brand-logo sidebar-logo">
+      <h2>İşletme Yönetimi</h2>
+      <p style="font-size:0.75rem;opacity:0.7;margin:0.25rem 0 0;">Filtre Stok & Satış</p>
+    </div>
+    <nav>
+      <a class="nav-item active" data-page="dashboard" onclick="navigate('dashboard')"><i class="fas fa-chart-line"></i> Dashboard</a>
+      <a class="nav-item" data-page="purchases" onclick="navigate('purchases')"><i class="fas fa-cart-plus"></i> Alış / Stok Giriş</a>
+      <a class="nav-item" data-page="sales" onclick="navigate('sales')"><i class="fas fa-cash-register"></i> Satış / Gelir</a>
+      <a class="nav-item" data-page="expenses" onclick="navigate('expenses')"><i class="fas fa-file-invoice-dollar"></i> Gider Kayıtları</a>
+      <a class="nav-item" data-page="profit" onclick="navigate('profit')"><i class="fas fa-balance-scale"></i> Kar / Zarar Raporu</a>
+      <a class="nav-item" data-page="stock" onclick="navigate('stock')"><i class="fas fa-boxes"></i> Stok Yönetimi</a>
+      <a class="nav-item" data-page="capital" onclick="navigate('capital')"><i class="fas fa-landmark"></i> Sermaye Yapısı</a>
+      <a class="nav-item" data-page="settings" onclick="navigate('settings')"><i class="fas fa-cog"></i> Ayarlar</a>
+    </nav>
+    <div class="sidebar-footer"><p>© 2024 İşletme Yönetim Sistemi</p><p>v1.0.0</p></div>
+  </aside>
+
+  <main class="main-content" id="mainContent">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:0.75rem;">
+        <button class="menu-toggle" id="menuToggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+        <h1 id="pageTitle">Dashboard</h1>
+      </div>
+      <div class="topbar-right">
+        <div class="user-badge"><i class="fas fa-user-shield"></i> <span id="userName">admin</span></div>
+        <button class="btn-logout" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Çıkış</button>
+      </div>
+    </div>
+
+    <div id="page-dashboard" class="page active">
+      <div class="kpi-grid" id="dashboardKPIs"></div>
+      <div class="card">
+        <div class="card-header"><h3 class="card-title"><i class="fas fa-chart-area"></i> Nakit Akışı (Son 6 Ay)</h3></div>
+        <div class="chart-container"><canvas id="cashFlowChart"></canvas></div>
+        <div class="chart-legend" id="cashFlowLegend"></div>
+      </div>
+      <div class="grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.25rem;">
+        <div class="card">
+          <div class="card-header"><h3 class="card-title"><i class="fas fa-history"></i> Son 5 İşlem</h3></div>
+          <div class="table-wrap"><table id="recentTransactionsTable"><thead><tr><th>Tarih</th><th>Tür</th><th>Kod</th><th>Tutar</th></tr></thead><tbody></tbody></table></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3 class="card-title"><i class="fas fa-exclamation-triangle"></i> Kritik Stok Uyarıları</h3></div>
+          <div class="table-wrap"><table id="criticalStockTable"><thead><tr><th>Kod</th><th>Ürün</th><th>Stok</th><th>Durum</th></tr></thead><tbody></tbody></table></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="page-purchases" class="page">
+      <div class="card">
+        <div class="card-header"><h3 class="card-title"><i class="fas fa-cart-plus"></i> Yeni Alış / Stok Girişi</h3></div>
+        <form id="purchaseForm" onsubmit="return false;">
+          <div class="form-grid">
+            <div class="form-group"><label>Tarih *</label><input type="date" id="pDate" required><span class="error-msg">Geçerli bir tarih giriniz</span></div>
+            <div class="form-group"><label>Filtre Kodu *</label><input type="text" id="pCode" placeholder="Örn: OEM-12345" required><span class="error-msg">Filtre kodu giriniz</span></div>
+            <div class="form-group"><label>Filtre Adı / Markası *</label><input type="text" id="pName" placeholder="Örn: Bosch Yağ Filtresi" required><span class="error-msg">Ürün adı giriniz</span></div>
+            <div class="form-group"><label>Adet / Sayı *</label><input type="number" id="pQty" min="1" step="1" placeholder="0" required><span class="error-msg">En az 1 adet giriniz</span></div>
+            <div class="form-group"><label>Birim Alış Maliyeti (₺) *</label><input type="number" id="pUnitCost" min="0.01" step="0.01" placeholder="0,00" required><span class="error-msg">Geçerli bir maliyet giriniz</span></div>
+            <div class="form-group"><label>Toplam Alış Maliyeti (₺)</label><div class="auto-calc" id="pTotalCost">0,00 ₺</div></div>
+            <div class="form-group"><label>Tedarikçi</label><input type="text" id="pSupplier" placeholder="Tedarikçi firma"></div>
+            <div class="form-group" style="grid-column:1/-1;"><label>Açıklama / Not</label><textarea id="pNote" rows="2" placeholder="Opsiyonel not..."></textarea></div>
+          </div>
+          <div class="btn-group" style="margin-top:1rem;">
+            <button type="button" class="btn btn-primary" onclick="savePurchase()" id="pSaveBtn"><i class="fas fa-save"></i> Kaydet</button>
+            <button type="button" class="btn btn-secondary" onclick="resetPurchaseForm()" id="pResetBtn"><i class="fas fa-undo"></i> Sıfırla</button>
+          </div>
+        </form>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title"><i class="fas fa-list"></i> Alış Kayıtları</h3>
+          <div class="btn-group">
+            <button class="btn btn-outline btn-sm" onclick="exportTableCSV('purchasesTable','alis_kayitlari')"><i class="fas fa-file-csv"></i> CSV</button>
+            <button class="btn btn-outline btn-sm" onclick="window.print()"><i class="fas fa-print"></i> Yazdır</button>
+          </div>
+        </div>
+        <div class="filters-bar">
+          <div class="form-group"><label>Arama (Kod)</label><input type="text" id="pSearch" placeholder="Filtre kodu ara..." oninput="renderPurchases()"></div>
+          <div class="form-group"><label>Başlangıç</label><input type="date" id="pFilterStart" onchange="renderPurchases()"></div>
+          <div class="form-group"><label>Bitiş</label><input type="date" id="pFilterEnd" onchange="renderPurchases()"></div>
+          <div class="form-group"><label>&nbsp;</label><button class="btn btn-secondary btn-sm" onclick="clearPurchaseFilters()"><i class="fas fa-times"></i> Temizle</button></div>
+        </div>
+        <div class="table-wrap">
+          <table id="purchasesTable">
+            <thead>
+              <tr>
+                <th onclick="sortTable('purchases','date')">Tarih <i class="fas fa-sort"></i></th>
+                <th onclick="sortTable('purchases','code')">Kod <i class="fas fa-sort"></i></th>
+                <th onclick="sortTable('purchases','name')">Adı <i class="fas fa-sort"></i></th>
+                <th onclick="sortTable('purchases','quantity')">Adet <i class="fas fa-sort"></i></th>
+                <th onclick="sortTable('purchases','unitCost')">Birim Maliyet <i class="fas fa-sort"></i></th>
+                <th onclick="sortTable('purchases','totalCost')">Toplam <i class="fas fa-sort"></i></th>
+                <th>Tedarikçi</th>
+                <th>İşlemler</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="pagination" id="purchasesPagination"></div>
+      </div>
+    </div>
+
+    <div id="page-sales" class="page">
+      <div class="card">
+        <div class="card-header"><h3 class="card-title"><i class="fas fa-cash-register"></i> Yeni Satış / Gelir Kaydı</h3></div>
+        <form id="salesForm" onsubmit="return false;">
+          <div class="form-grid">
+            <div class="form-group"><label>Tarih *</label><input type="date" id="sDate" required><span class="error-msg">Geçerli bir tarih giriniz</span></div>
+            <div class="form-group"><label>Satılan Filtre Kodu *</label><select id="sCode" required onchange="onSaleCodeChange()"><option value="">-- Stoktan Seçin --</option></select><span class="error-msg">Stoktan ürün seçiniz</span></div>
+            <div class="form-group"><label>Mevcut Stok Adedi</label><div class="auto-calc" id="sCurrentStock">-</div></div>
+            <div class="form-group"><label>Satış Adedi *</label><input type="number" id="sQty" min="1" step="1" placeholder="0" required oninput="calcSaleTotals()"><span class="error-msg">Stoktan fazla satamazsınız</span></div>
+            <div class="form-group"><label>Birim Satış Fiyatı (₺) *</label><input type="number" id="sUnitPrice" min="0.01" step="0.01" placeholder="0,00" required oninput="calcSaleTotals()"><span class="error-msg">Geçerli bir fiyat giriniz</span></div>
+            <div class="form-group"><label>Toplam Satış Tutarı (₺)</label><div class="auto-calc" id="sTotalPrice">0,00 ₺</div></div>
+            <div class="form-group"><label>Satışın Maliyeti (₺)</label><div class="auto-calc" id="sTotalCost">0,00 ₺</div></div>
+            <div class="form-group"><label>Brüt Kâr (₺)</label><div class="auto-calc" id="sProfit" style="background:#ecfdf5;border-color:#a7f3d0;color:#065f46;">0,00 ₺</div></div>
+            <div class="form-group"><label>Müşteri</label><input type="text" id="sCustomer" placeholder="Müşteri / Bayi adı"></div>
+            <div class="form-group"><label>Satış Kanalı</label><select id="sChannel"><option value="Bayi">Bayi</option><option value="Perakende">Perakende</option><option value="Online">Online</option><option value="Telefon">Telefon</option></select></div>
+            <div class="form-group" style="grid-column:1/-1;"><label>Açıklama</label><textarea id="sNote" rows="2" placeholder="Opsiyonel not..."></textarea></div>
+          </div>
+          <div class="btn-group" style="margin-top:1rem;">
+            <button type="button" class="btn btn-success" onclick="saveSale()" id="sSaveBtn"><i class="fas fa-save"></i> Kaydet</button>
+            <button type="button" class="btn btn-secondary" onclick="resetSalesForm()" id="sResetBtn"><i class="fas fa-undo"></i> Sıfırla</button>
+          </div>
+        </form>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title"><i class="fas fa-list"></i> Satış Kayıtları</h3>
+          <div class="btn-group">
+            <button class="btn btn-outline btn-sm" onclick="exportTableCSV('salesTable','satis_kayitlari')"><i class="fas fa-file-csv"></i> CSV</button>
+            <button class="btn btn-outline btn-sm" onclick="window.print()"><i class="fas fa-print"></i> Yazdır</button>
+          </div>
+        </div>
+        <div class="filters-bar">
+          <div class="form-group"><label>Arama (Kod)</label><input type="text" id="sSearch" placeholder="Filtre kodu ara..." oninput="renderSales()"></div>
+          <div class="form-group"><label>Başlangıç</label><input type="date" id="sFilterStart" onchange="renderSales()"></div>
+          <div class="form-group"><label>Bitiş</label><input type="date" id="sFilterEnd" onchange="renderSales()"></div>
+          <div class="form-group"><label>&nbsp;</label><button class="btn btn-secondary btn-sm" onclick="clearSalesFilters()"><i class="fas fa-times"></i> Temizle</button></div>
+        </div>
+        <div class="table-wrap">
+          <table id="salesTable">
+            <thead>
+              <tr>
+                <th onclick="sortTable('sales','date')">Tarih <i class="fas fa-sort"></i></th>
+                <th onclick="sortTable('sales','code')">Kod <i class="fas fa-sort"></i></th>
+                <th onclick="sortTable('sales','quantity')">Adet <i class="fas fa-sort"></i></th>
+                <th onclick="sortTable('sales','unitPrice')">Satış Fiyatı <i class="fas fa-sort"></i></th>
+                <th onclick="sortTable('sales','totalPrice')">Toplam <i class="fas fa-sort"></i></th>
+                <th onclick="sortTable('sales','totalCost')">Maliyet <i class="fas fa-sort"></i></th>
+                <th onclick="sortTable('sales','profit')">Kâr <i class="fas fa-sort"></i></th>
+                <th>Müşteri</th>
+                <th>Kanal</th>
+                <th>İşlemler</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="pagination" id="salesPagination"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3 class="card-title"><i class="fas fa-chart-pie"></i> Satış Kanalları Dağılımı</h3></div>
+        <div class="chart-container" style="height:240px;"><canvas id="channelChart"></canvas></div>
+        <div class="chart-legend" id="channelLegend"></div>
+      </div>
+    </div>
+
+    <div id="page-expenses" class="page">
+      <div class="card">
+        <div class="card-header"><h3 class="card-title"><i class="fas fa-file-invoice-dollar"></i> Yeni Gider Kaydı</h3></div>
+        <form id="expenseForm" onsubmit="return false;">
+          <div class="form-grid">
+            <div class="form-group"><label>Tarih *</label><input type="date" id="eDate" required><span class="error-msg">Geçerli bir tarih giriniz</span></div>
+            <div class="form-group"><label>Gider Kategorisi *</label><select id="eCategory" required><option value="">-- Seçin --</option><option value="Depo Kiralama">Depo Kiralama</option><option value="Nakliye">Nakliye</option><option value="Demirbaş">Demirbaş</option><option value="Yazılım/Web Sitesi">Yazılım / Web Sitesi</option><option value="Pazarlama">Pazarlama</option><option value="Yedek Akçe">Yedek Akçe</option><option value="Diğer">Diğer</option></select><span class="error-msg">Kategori seçiniz</span></div>
+            <div class="form-group"><label>Açıklama</label><input type="text" id="eDesc" placeholder="Gider açıklaması"></div>
+            <div class="form-group"><label>Tutar (₺) *</label><input type="number" id="eAmount" min="0.01" step="0.01" placeholder="0,00" required><span class="error-msg">Geçerli bir tutar giriniz</span></div>
+            <div class="form-group"><label>Ödeme Yöntemi</label><select id="ePayment"><option value="Nakit">Nakit</option><option value="Kredi Kartı">Kredi Kartı</option><option value="Havale">Havale</option><option value="Çek">Çek</option></select></div>
+            <div class="form-group"><label>Fiş / Fatura No</label><input type="text" id="eReceipt" placeholder="Opsiyonel"></div>
+          </div>
+          <div class="btn-group" style="margin-top:1rem;">
+            <button type="button" class="btn btn-primary" onclick="saveExpense()" id="eSaveBtn"><i class="fas fa-save"></i> Kaydet</button>
+            <button type="button" class="btn btn-secondary" onclick="resetExpenseForm()" id="eResetBtn"><i class="fas fa-undo"></i> Sıfırla</button>
+          </div>
+        </form>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title"><i class="fas fa-list"></i> Gider Kayıtları</h3>
+          <div class="btn-group">
+            <button class="btn btn-outline btn-sm" onclick="exportTableCSV('expensesTable','gider_kayitlari')"><i class="fas fa-file-csv"></i> CSV</button>
+            <button class="btn btn-outline btn-sm" onclick="window.print()"><i class="fas fa-print"></i> Yazdır</button>
+          </div>
+        </div>
+        <div class="filters-bar">
+          <div class="form-group"><label>Kategori</label><select id="eFilterCat" onchange="renderExpenses()"><option value="">Tümü</option></select></div>
+          <div class="form-group"><label>Başlangıç</label><input type="date" id="eFilterStart" onchange="renderExpenses()"></div>
+          <div class="form-group"><label>Bitiş</label><input type="date" id="eFilterEnd" onchange="renderExpenses()"></div>
+          <div class="form-group"><label>&nbsp;</label><button class="btn btn-secondary btn-sm" onclick="clearExpenseFilters()"><i class="fas fa-times"></i> Temizle</button></div>
+        </div>
+        <div class="table-wrap">
+          <table id="expensesTable">
+            <thead>
+              <tr>
+                <th onclick="sortTable('expenses','date')">Tarih <i class="fas fa-sort"></i></th>
+                <th onclick="sortTable('expenses','category')">Kategori <i class="fas fa-sort"></i></th>
+                <th>Açıklama</th>
+                <th onclick="sortTable('expenses','amount')">Tutar <i class="fas fa-sort"></i></th>
+                <th>Ödeme</th>
+                <th>İşlemler</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="pagination" id="expensesPagination"></div>
+      </div>
+      <div class="grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.25rem;">
+        <div class="card">
+          <div class="card-header"><h3 class="card-title"><i class="fas fa-chart-pie"></i> Gider Dağılımı</h3></div>
+          <div class="chart-container" style="height:240px;"><canvas id="expensePieChart"></canvas></div>
+          <div class="chart-legend" id="expensePieLegend"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3 class="card-title"><i class="fas fa-table"></i> Kategori Özeti</h3></div>
+          <div class="table-wrap"><table id="expenseSummaryTable"><thead><tr><th>Kategori</th><th>Adet</th><th>Toplam</th><th>Oran</th></tr></thead><tbody></tbody></table></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="page-profit" class="page">
+      <div class="card">
+        <div class="card-header"><h3 class="card-title"><i class="fas fa-calendar-alt"></i> Rapor Tarih Aralığı</h3></div>
+        <div class="filters-bar">
+          <div class="form-group"><label>Başlangıç</label><input type="date" id="rStart" onchange="renderProfit()"></div>
+          <div class="form-group"><label>Bitiş</label><input type="date" id="rEnd" onchange="renderProfit()"></div>
+          <div class="form-group"><label>&nbsp;</label><button class="btn btn-secondary btn-sm" onclick="setProfitThisMonth()"><i class="fas fa-calendar"></i> Bu Ay</button></div>
+          <div class="form-group"><label>&nbsp;</label><button class="btn btn-secondary btn-sm" onclick="setProfitThisYear()"><i class="fas fa-calendar-year"></i> Bu Yıl</button></div>
+          <div class="form-group"><label>&nbsp;</label><button class="btn btn-secondary btn-sm" onclick="setProfitAllTime()"><i class="fas fa-infinity"></i> Tümü</button></div>
+        </div>
+      </div>
+      <div class="summary-boxes" id="profitSummary"></div>
+      <div class="card">
+        <div class="card-header"><h3 class="card-title"><i class="fas fa-chart-bar"></i> Gelir vs Gider vs Kâr (Aylık)</h3></div>
+        <div class="chart-container"><canvas id="profitBarChart"></canvas></div>
+        <div class="chart-legend" id="profitBarLegend"></div>
+      </div>
+      <div class="grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.25rem;">
+        <div class="card">
+          <div class="card-header"><h3 class="card-title"><i class="fas fa-trophy"></i> En Çok Satan Ürünler (Top 5)</h3></div>
+          <div class="table-wrap"><table id="topProductsTable"><thead><tr><th>#</th><th>Kod</th><th>Adet</th><th>Gelir</th></tr></thead><tbody></tbody></table></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3 class="card-title"><i class="fas fa-gem"></i> En Çok Kâr Getiren Ürünler (Top 5)</h3></div>
+          <div class="table-wrap"><table id="topProfitTable"><thead><tr><th>#</th><th>Kod</th><th>Kâr</th><th>Marj</th></tr></thead><tbody></tbody></table></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title"><i class="fas fa-table"></i> Aylık Özet Tablosu</h3>
+          <div class="btn-group">
+            <button class="btn btn-outline btn-sm" onclick="exportTableCSV('monthlyTable','aylik_ozet')"><i class="fas fa-file-csv"></i> CSV</button>
+            <button class="btn btn-outline btn-sm" onclick="window.print()"><i class="fas fa-print"></i> Yazdır</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="monthlyTable">
+            <thead>
+              <tr>
+                <th>Ay</th>
+                <th>Satış Geliri</th>
+                <th>Satılan Maliyet</th>
+                <th>Brüt Kâr</th>
+                <th>İşletme Giderleri</th>
+                <th>Net Kâr/Zarar</th>
+                <th>Kâr Marjı</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="page-stock" class="page">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title"><i class="fas fa-boxes"></i> Mevcut Stok Durumu</h3>
+          <div class="btn-group">
+            <button class="btn btn-outline btn-sm" onclick="exportTableCSV('stockTable','stok_durumu')"><i class="fas fa-file-csv"></i> CSV</button>
+            <button class="btn btn-outline btn-sm" onclick="window.print()"><i class="fas fa-print"></i> Yazdır</button>
+          </div>
+        </div>
+        <div class="filters-bar">
+          <div class="form-group"><label>Arama</label><input type="text" id="stockSearch" placeholder="Kod veya ad ara..." oninput="renderStock()"></div>
+          <div class="form-group"><label>Durum</label><select id="stockFilterStatus" onchange="renderStock()"><option value="">Tümü</option><option value="critical">Kritik (≤5)</option><option value="warning">Uyarı (≤10)</option><option value="ok">Yeterli</option></select></div>
+        </div>
+        <div class="table-wrap">
+          <table id="stockTable">
+            <thead>
+              <tr>
+                <th>Kod</th>
+                <th>Adı</th>
+                <th>Giriş</th>
+                <th>Çıkış</th>
+                <th>Kalan</th>
+                <th>Son Maliyet</th>
+                <th>Stok Değeri</th>
+                <th>Durum</th>
+                <th>İşlemler</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="pagination" id="stockPagination"></div>
+      </div>
+      <div class="card" id="stockMovementCard" style="display:none;">
+        <div class="card-header">
+          <h3 class="card-title"><i class="fas fa-history"></i> Stok Hareketleri: <span id="stockMovementTitle"></span></h3>
+          <button class="btn btn-secondary btn-sm" onclick="closeStockMovement()"><i class="fas fa-times"></i> Kapat</button>
+        </div>
+        <div class="table-wrap">
+          <table id="stockMovementTable">
+            <thead><tr><th>Tarih</th><th>Tür</th><th>Adet</th><th>Birim Fiyat</th><th>Toplam</th><th>Referans</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="page-capital" class="page">
+      <div class="kpi-grid" id="capitalKPIs"></div>
+
+      <div class="grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.25rem;">
+        <div class="card">
+          <div class="card-header"><h3 class="card-title"><i class="fas fa-user-tie"></i> Ortak Yönetimi</h3></div>
+          <form id="capitalPartnerForm" onsubmit="return false;">
+            <div class="form-grid">
+              <div class="form-group"><label>Ortak Adı *</label><input type="text" id="cpName" placeholder="Ortak adı" required><span class="error-msg">Ortak adı giriniz</span></div>
+              <div class="form-group"><label>Ortaklık Türü *</label><select id="cpType" required><option value="">-- Seçin --</option><option value="Kurucu Ortak">Kurucu Ortak</option><option value="Yatırımcı Ortak">Yatırımcı Ortak</option><option value="Stratejik Ortak">Stratejik Ortak</option><option value="Pasif Ortak">Pasif Ortak</option></select><span class="error-msg">Ortaklık türü seçiniz</span></div>
+              <div class="form-group"><label>Sermaye Katkısı (₺) *</label><input type="number" id="cpAmount" min="0.01" step="0.01" placeholder="0,00" required><span class="error-msg">Geçerli bir sermaye tutarı giriniz</span></div>
+              <div class="form-group"><label>Katkı Tarihi *</label><input type="date" id="cpDate" required><span class="error-msg">Geçerli bir tarih giriniz</span></div>
+              <div class="form-group" style="grid-column:1/-1;"><label>Açıklama</label><textarea id="cpNote" rows="2" placeholder="Ortaklık veya katkı notu..."></textarea></div>
+            </div>
+            <div class="btn-group" style="margin-top:1rem;">
+              <button type="button" class="btn btn-primary" onclick="saveCapitalPartner()" id="cpSaveBtn"><i class="fas fa-save"></i> Kaydet</button>
+              <button type="button" class="btn btn-secondary" onclick="resetCapitalPartnerForm()" id="cpResetBtn"><i class="fas fa-undo"></i> Sıfırla</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h3 class="card-title"><i class="fas fa-arrow-trend-up"></i> Sermaye Artırımı</h3></div>
+          <form id="capitalIncreaseForm" onsubmit="return false;">
+            <div class="form-grid">
+              <div class="form-group"><label>Tarih *</label><input type="date" id="ciDate" required><span class="error-msg">Geçerli bir tarih giriniz</span></div>
+              <div class="form-group"><label>Ortak *</label><select id="ciPartner" required><option value="">-- Ortak Seçin --</option></select><span class="error-msg">Ortak seçiniz</span></div>
+              <div class="form-group"><label>Sermaye Artış Tutarı (₺) *</label><input type="number" id="ciAmount" min="0.01" step="0.01" placeholder="0,00" required><span class="error-msg">Geçerli bir artış tutarı giriniz</span></div>
+              <div class="form-group" style="grid-column:1/-1;"><label>Açıklama</label><textarea id="ciNote" rows="2" placeholder="Artırım açıklaması..."></textarea></div>
+            </div>
+            <div class="btn-group" style="margin-top:1rem;">
+              <button type="button" class="btn btn-success" onclick="saveCapitalIncrease()"><i class="fas fa-plus-circle"></i> Artırım Yap</button>
+              <button type="button" class="btn btn-secondary" onclick="resetCapitalIncreaseForm()"><i class="fas fa-undo"></i> Sıfırla</button>
+            </div>
+          </form>
+          <div class="metric-note">1 TL = 1 hisse kabul edilir. Artırım sonrası toplam sermaye, hisse, ortaklık oranı, şirket değeri ve hisse fiyatı otomatik güncellenir.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h3 class="card-title"><i class="fas fa-calculator"></i> Finansal Entegrasyon ve Şirket Değeri</h3></div>
+        <div class="capital-breakdown" id="capitalFinancialBreakdown"></div>
+      </div>
+
+      <div class="grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.25rem;">
+        <div class="card">
+          <div class="card-header"><h3 class="card-title"><i class="fas fa-chart-pie"></i> Ortaklık Dağılımı</h3></div>
+          <div class="chart-container" style="height:260px;"><canvas id="capitalShareChart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3 class="card-title"><i class="fas fa-chart-line"></i> Sermaye Artış Geçmişi</h3></div>
+          <div class="chart-container" style="height:260px;"><canvas id="capitalIncreaseChart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3 class="card-title"><i class="fas fa-chart-column"></i> Ortak Bazlı Güncel Servet</h3></div>
+          <div class="chart-container" style="height:260px;"><canvas id="capitalWealthChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title"><i class="fas fa-table"></i> Ortaklık ve Hisse Tablosu</h3>
+          <div class="btn-group">
+            <button class="btn btn-outline btn-sm" onclick="exportTableCSV('capitalPartnersTable','sermaye_ortaklari')"><i class="fas fa-file-csv"></i> CSV</button>
+            <button class="btn btn-outline btn-sm" onclick="window.print()"><i class="fas fa-print"></i> Yazdır</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="capitalPartnersTable">
+            <thead><tr><th>Ortak</th><th>Tür</th><th>Sermaye</th><th>Pay (%)</th><th>Hisse</th><th>Güncel Değer</th><th>Katkı Tarihi</th><th>Açıklama</th><th>İşlemler</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title"><i class="fas fa-history"></i> Sermaye Artış Geçmişi</h3>
+          <div class="btn-group">
+            <button class="btn btn-outline btn-sm" onclick="exportTableCSV('capitalIncreasesTable','sermaye_artis_gecmisi')"><i class="fas fa-file-csv"></i> CSV</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="capitalIncreasesTable">
+            <thead><tr><th>Tarih</th><th>Ortak</th><th>Artış Tutarı</th><th>Açıklama</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="page-settings" class="page">
+      <div class="grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.25rem;">
+        <div class="card">
+          <div class="card-header"><h3 class="card-title"><i class="fas fa-building"></i> Şirket Bilgileri</h3></div>
+          <form id="companyForm" onsubmit="return false;">
+            <div class="form-grid" style="grid-template-columns:1fr;">
+              <div class="form-group"><label>Şirket Adı</label><input type="text" id="cName" placeholder="Şirket adı"></div>
+              <div class="form-group"><label>Vergi No</label><input type="text" id="cTax" placeholder="Vergi numarası"></div>
+              <div class="form-group"><label>Adres</label><textarea id="cAddress" rows="3" placeholder="Adres bilgisi..."></textarea></div>
+              <div class="form-group"><label>Telefon</label><input type="text" id="cPhone" placeholder="Telefon numarası"></div>
+            </div>
+            <button type="button" class="btn btn-primary" style="margin-top:1rem;" onclick="saveCompanyInfo()"><i class="fas fa-save"></i> Kaydet</button>
+          </form>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3 class="card-title"><i class="fas fa-key"></i> Şifre Değiştir</h3></div>
+          <form id="passwordForm" onsubmit="return false;">
+            <div class="form-grid" style="grid-template-columns:1fr;">
+              <div class="form-group"><label>Mevcut Şifre</label><input type="password" id="oldPass" placeholder="Mevcut şifre"></div>
+              <div class="form-group"><label>Yeni Şifre</label><input type="password" id="newPass" placeholder="Yeni şifre"></div>
+              <div class="form-group"><label>Yeni Şifre (Tekrar)</label><input type="password" id="newPass2" placeholder="Yeni şifre tekrar"></div>
+            </div>
+            <button type="button" class="btn btn-primary" style="margin-top:1rem;" onclick="changePassword()"><i class="fas fa-lock"></i> Değiştir</button>
+          </form>
+        </div>
+      </div>
+      <div class="grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.25rem;margin-top:1.25rem;">
+        <div class="card">
+          <div class="card-header"><h3 class="card-title"><i class="fas fa-download"></i> Veri Yedekleme</h3></div>
+          <p style="color:var(--muted);font-size:0.9rem;margin-bottom:1rem;">Tüm verilerinizi JSON formatında bilgisayarınıza indirin.</p>
+          <button class="btn btn-success" onclick="backupData()"><i class="fas fa-download"></i> Yedekle (JSON)</button>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3 class="card-title"><i class="fas fa-upload"></i> Veri Geri Yükleme</h3></div>
+          <p style="color:var(--muted);font-size:0.9rem;margin-bottom:1rem;">Önceden yedeklenen JSON dosyasını seçerek verilerinizi geri yükleyin.</p>
+          <div class="file-upload" onclick="document.getElementById('restoreFile').click()">
+            <i class="fas fa-cloud-upload-alt"></i>
+            <p>Dosya seçmek için tıklayın</p>
+            <input type="file" id="restoreFile" accept=".json" style="display:none;" onchange="restoreData(this)">
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3 class="card-title"><i class="fas fa-trash-alt"></i> Tüm Veriyi Sıfırla</h3></div>
+          <p style="color:var(--muted);font-size:0.9rem;margin-bottom:1rem;"><strong style="color:var(--loss);">Dikkat:</strong> Bu işlem geri alınamaz! Tüm kayıtlar, stok ve ayarlar silinecektir.</p>
+          <button class="btn btn-danger" onclick="confirmResetAll()"><i class="fas fa-exclamation-triangle"></i> Tümünü Sıfırla</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modalBox">
+    <div class="modal-header"><h3 id="modalTitle">Onay</h3><button class="modal-close" onclick="closeModal()">&times;</button></div>
+    <div class="modal-body" id="modalBody">Emin misiniz?</div>
+    <div class="modal-footer" id="modalFooter">
+      <button class="btn btn-secondary" onclick="closeModal()">İptal</button>
+      <button class="btn btn-danger" id="modalConfirmBtn" onclick="">Evet, Sil</button>
+    </div>
+  </div>
+</div>
+
+<script>
+
+// ===================== STATE =====================
+const LS = { auth:'ims_auth', purchases:'ims_purchases', sales:'ims_sales', expenses:'ims_expenses', settings:'ims_settings', products:'ims_products', capitalPartners:'ims_capital_partners', capitalIncreases:'ims_capital_increases' };
+const EXPENSE_CATS = ['Depo Kiralama','Nakliye','Demirbaş','Yazılım/Web Sitesi','Pazarlama','Yedek Akçe','Diğer'];
+const SALES_CHANNELS = ['Bayi','Perakende','Online','Telefon'];
+let state = { auth:null, purchases:[], sales:[], expenses:[], settings:{}, products:{}, capitalPartners:[], capitalIncreases:[] };
+let sortState = { purchases:{col:'date',asc:false}, sales:{col:'date',asc:false}, expenses:{col:'date',asc:false} };
+let pagination = { purchases:1, sales:1, expenses:1, stock:1 };
+const PAGE_SIZE = 20;
+let editingId = null, editingType = null;
+let capitalCharts = {};
+
+function init() {
+  loadAll();
+  if (state.auth && state.auth.loggedIn) { showApp(); } else { showLogin(); }
+  setupEventListeners();
+  setupAutoCalc();
+}
+
+function loadAll() {
+  state.auth = JSON.parse(localStorage.getItem(LS.auth)) || null;
+  state.purchases = JSON.parse(localStorage.getItem(LS.purchases)) || [];
+  state.sales = JSON.parse(localStorage.getItem(LS.sales)) || [];
+  state.expenses = JSON.parse(localStorage.getItem(LS.expenses)) || [];
+  state.settings = JSON.parse(localStorage.getItem(LS.settings)) || {};
+  state.products = JSON.parse(localStorage.getItem(LS.products)) || {};
+  state.capitalPartners = JSON.parse(localStorage.getItem(LS.capitalPartners)) || [];
+  state.capitalIncreases = JSON.parse(localStorage.getItem(LS.capitalIncreases)) || [];
+}
+
+function saveAll() {
+  localStorage.setItem(LS.auth, JSON.stringify(state.auth));
+  localStorage.setItem(LS.purchases, JSON.stringify(state.purchases));
+  localStorage.setItem(LS.sales, JSON.stringify(state.sales));
+  localStorage.setItem(LS.expenses, JSON.stringify(state.expenses));
+  localStorage.setItem(LS.settings, JSON.stringify(state.settings));
+  localStorage.setItem(LS.products, JSON.stringify(state.products));
+  localStorage.setItem(LS.capitalPartners, JSON.stringify(state.capitalPartners));
+  localStorage.setItem(LS.capitalIncreases, JSON.stringify(state.capitalIncreases));
+}
+function saveAuth() { localStorage.setItem(LS.auth, JSON.stringify(state.auth)); }
+function savePurchases() { localStorage.setItem(LS.purchases, JSON.stringify(state.purchases)); }
+function saveSales() { localStorage.setItem(LS.sales, JSON.stringify(state.sales)); }
+function saveExpenses() { localStorage.setItem(LS.expenses, JSON.stringify(state.expenses)); }
+function saveSettings() { localStorage.setItem(LS.settings, JSON.stringify(state.settings)); }
+function saveProducts() { localStorage.setItem(LS.products, JSON.stringify(state.products)); }
+function saveCapitalPartners() { localStorage.setItem(LS.capitalPartners, JSON.stringify(state.capitalPartners)); }
+function saveCapitalIncreases() { localStorage.setItem(LS.capitalIncreases, JSON.stringify(state.capitalIncreases)); }
+
+// ===================== LOGIN =====================
+function showLogin() {
+  document.getElementById('loginPage').style.display = 'flex';
+  document.getElementById('appContainer').style.display = 'none';
+}
+function showApp() {
+  document.getElementById('loginPage').style.display = 'none';
+  document.getElementById('appContainer').style.display = 'block';
+  document.getElementById('userName').textContent = state.auth?.user || 'admin';
+  loadSettingsToForm();
+  navigate('dashboard');
+}
+function doLogin() {
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value;
+  const saved = state.settings?.password || '1234';
+  if (u === 'admin' && p === saved) {
+    state.auth = { user:u, loggedIn:true, loginTime:new Date().toISOString() };
+    saveAuth();
+    showApp();
+    toast('Giriş başarılı! Hoş geldiniz.', 'success');
+  } else {
+    toast('Kullanıcı adı veya şifre hatalı!', 'error');
+  }
+}
+function logout() {
+  state.auth = null;
+  saveAuth();
+  showLogin();
+  toast('Oturum kapatıldı.', 'info');
+}
+
+// ===================== NAVIGATION =====================
+function navigate(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const nav = document.querySelector('.nav-item[data-page="' + page + '"]');
+  if (nav) nav.classList.add('active');
+  const titles = { dashboard:'Dashboard', purchases:'Alış / Stok Giriş', sales:'Satış / Gelir', expenses:'Gider Kayıtları', profit:'Kar / Zarar Raporu', stock:'Stok Yönetimi', capital:'Sermaye Yapısı', settings:'Ayarlar' };
+  document.getElementById('pageTitle').textContent = titles[page] || page;
+  if (window.innerWidth <= 1024) document.getElementById('sidebar').classList.remove('open');
+  if (page === 'dashboard') renderDashboard();
+  if (page === 'purchases') { renderPurchases(); document.getElementById('pDate').value = today(); }
+  if (page === 'sales') { populateSaleCodes(); renderSales(); document.getElementById('sDate').value = today(); }
+  if (page === 'expenses') { populateExpenseCats(); renderExpenses(); document.getElementById('eDate').value = today(); }
+  if (page === 'profit') { setProfitThisMonth(); renderProfit(); }
+  if (page === 'stock') renderStock();
+  if (page === 'capital') { resetCapitalDates(); renderCapital(); }
+  if (page === 'settings') loadSettingsToForm();
+  window.scrollTo(0,0);
+}
+function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
+
+// ===================== UTILS =====================
+function today() { return new Date().toISOString().split('T')[0]; }
+function formatTL(n) { return new Intl.NumberFormat('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n||0) + ' ₺'; }
+function formatInt(n) { return new Intl.NumberFormat('tr-TR').format(n||0); }
+function formatDate(d) { if(!d) return '-'; const [y,m,day] = d.split('-'); return day+'.'+m+'.'+y; }
+function parseDate(d) { return new Date(d+'T00:00:00'); }
+function uid() { return Date.now().toString(36)+Math.random().toString(36).substr(2,5); }
+function monthKey(d) { const [y,m] = d.split('-'); return y+'-'+m; }
+function monthLabel(mk) { const [y,m] = mk.split('-'); const names=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık']; return names[parseInt(m)-1]+' '+y; }
+function toast(msg, type='info') {
+  const c = document.getElementById('toastContainer');
+  const t = document.createElement('div');
+  t.className = 'toast ' + type;
+  const icons = { success:'fa-check-circle', error:'fa-times-circle', warning:'fa-exclamation-circle', info:'fa-info-circle' };
+  t.innerHTML = '<i class="fas '+icons[type]+' toast-icon"></i><span>'+msg+'</span>';
+  c.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+function openModal(title, body, confirmFn) {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalBody').innerHTML = body;
+  const btn = document.getElementById('modalConfirmBtn');
+  btn.onclick = () => { closeModal(); confirmFn(); };
+  document.getElementById('modalOverlay').classList.add('active');
+}
+function closeModal() { document.getElementById('modalOverlay').classList.remove('active'); }
+
+// ===================== VALIDATION =====================
+function validateDate(el) {
+  const v = el.value;
+  if (!v) return showError(el, true);
+  const d = parseDate(v);
+  const now = new Date(); now.setHours(23,59,59,999);
+  if (d > now) return showError(el, true);
+  showError(el, false);
+  return true;
+}
+function validatePositive(el, min=0.01) {
+  const v = parseFloat(el.value);
+  if (isNaN(v) || v < min) return showError(el, true);
+  showError(el, false);
+  return true;
+}
+function validateInt(el, min=1) {
+  const v = parseInt(el.value);
+  if (isNaN(v) || v < min) return showError(el, true);
+  showError(el, false);
+  return true;
+}
+function showError(el, show) { if(show) el.classList.add('error'); else el.classList.remove('error'); }
+
+// ===================== AUTO CALC =====================
+function setupAutoCalc() {
+  document.getElementById('pQty').addEventListener('input', calcPurchaseTotal);
+  document.getElementById('pUnitCost').addEventListener('input', calcPurchaseTotal);
+}
+function calcPurchaseTotal() {
+  const q = parseInt(document.getElementById('pQty').value) || 0;
+  const c = parseFloat(document.getElementById('pUnitCost').value) || 0;
+  document.getElementById('pTotalCost').textContent = formatTL(q * c);
+}
+function onSaleCodeChange() {
+  const code = document.getElementById('sCode').value;
+  const stock = getAvailableStock(code);
+  document.getElementById('sCurrentStock').textContent = formatInt(stock) + ' adet';
+  calcSaleTotals();
+}
+function calcSaleTotals() {
+  const code = document.getElementById('sCode').value;
+  const q = parseInt(document.getElementById('sQty').value) || 0;
+  const price = parseFloat(document.getElementById('sUnitPrice').value) || 0;
+  const totalPrice = q * price;
+  const costInfo = getFifoSaleCost(code, q, editingType === 'sale' ? editingId : null);
+  const totalCost = costInfo.totalCost;
+  const profit = totalPrice - totalCost;
+  document.getElementById('sTotalPrice').textContent = formatTL(totalPrice);
+  document.getElementById('sTotalCost').textContent = formatTL(totalCost);
+  const pEl = document.getElementById('sProfit');
+  pEl.textContent = formatTL(profit);
+  if (profit >= 0) { pEl.style.background='#ecfdf5'; pEl.style.borderColor='#a7f3d0'; pEl.style.color='#065f46'; }
+  else { pEl.style.background='#fef2f2'; pEl.style.borderColor='#fecaca'; pEl.style.color='#991b1b'; }
+  // Stock validation
+  const stock = getAvailableStock(code);
+  const qtyEl = document.getElementById('sQty');
+  if (q > stock) { showError(qtyEl, true); qtyEl.nextElementSibling.textContent = 'Stokta sadece ' + stock + ' adet var!'; }
+  else { showError(qtyEl, false); qtyEl.nextElementSibling.textContent = 'Stoktan fazla satamazsınız'; }
+}
+
+// ===================== PRODUCTS / STOCK =====================
+function buildFifoLayers(code, excludeSaleId = null) {
+  const layers = state.purchases
+    .filter(p => p.code === code)
+    .sort((a,b) => (a.date || '').localeCompare(b.date || '') || String(a.id).localeCompare(String(b.id)))
+    .map(p => ({ qty:p.quantity, unitCost:p.unitCost }));
+  state.sales
+    .filter(s => s.code === code && s.id !== excludeSaleId)
+    .sort((a,b) => (a.date || '').localeCompare(b.date || '') || String(a.id).localeCompare(String(b.id)))
+    .forEach(s => consumeFifoLayers(layers, s.quantity));
+  return layers;
+}
+function consumeFifoLayers(layers, qty) {
+  let remaining = qty;
+  let totalCost = 0;
+  for (const layer of layers) {
+    if (remaining <= 0) break;
+    const take = Math.min(layer.qty, remaining);
+    totalCost += take * layer.unitCost;
+    layer.qty -= take;
+    remaining -= take;
+  }
+  return { totalCost, unitCost: qty > 0 ? totalCost / qty : 0, missingQty: remaining };
+}
+function getFifoSaleCost(code, qty, excludeSaleId = null) {
+  if (!code || qty <= 0) return { totalCost:0, unitCost:0, missingQty:0 };
+  return consumeFifoLayers(buildFifoLayers(code, excludeSaleId), qty);
+}
+function getAvailableStock(code) {
+  if (!code) return 0;
+  const prod = state.products[code];
+  const existing = editingId && editingType === 'sale' ? state.sales.find(s => s.id === editingId) : null;
+  return (prod ? prod.currentStock : 0) + (existing && existing.code === code ? existing.quantity : 0);
+}
+function recalcProducts() {
+  state.products = {};
+  const layersByCode = {};
+  const purchases = [...state.purchases].sort((a,b) => (a.date || '').localeCompare(b.date || '') || String(a.id).localeCompare(String(b.id)));
+  for (const p of purchases) {
+    if (!state.products[p.code]) {
+      state.products[p.code] = { code:p.code, name:p.name, totalIn:0, totalOut:0, currentStock:0, lastUnitCost:0, stockValue:0 };
+    }
+    if (!layersByCode[p.code]) layersByCode[p.code] = [];
+    layersByCode[p.code].push({ qty:p.quantity, unitCost:p.unitCost });
+    const pr = state.products[p.code];
+    pr.name = p.name;
+    pr.totalIn += p.quantity;
+    pr.currentStock += p.quantity;
+    pr.lastUnitCost = p.unitCost;
+  }
+  const sales = [...state.sales].sort((a,b) => (a.date || '').localeCompare(b.date || '') || String(a.id).localeCompare(String(b.id)));
+  for (const s of sales) {
+    if (!state.products[s.code]) continue;
+    const costInfo = consumeFifoLayers(layersByCode[s.code] || [], s.quantity);
+    s.unitCost = costInfo.unitCost;
+    s.totalCost = costInfo.totalCost;
+    s.profit = s.totalPrice - s.totalCost;
+    const pr = state.products[s.code];
+    pr.totalOut += s.quantity;
+    pr.currentStock -= s.quantity;
+  }
+  for (const code in state.products) {
+    const pr = state.products[code];
+    const remainingLayers = layersByCode[code] || [];
+    pr.currentStock = remainingLayers.reduce((sum,l) => sum + l.qty, 0);
+    pr.stockValue = remainingLayers.reduce((sum,l) => sum + (l.qty * l.unitCost), 0);
+  }
+  saveSales();
+  saveProducts();
+}
+function getStockStatus(stock) {
+  if (stock <= 5) return { label:'Kritik', class:'badge-danger', color:'#ef4444' };
+  if (stock <= 10) return { label:'Uyarı', class:'badge-warning', color:'#f59e0b' };
+  return { label:'Yeterli', class:'badge-success', color:'#10b981' };
+}
+
+// ===================== PURCHASES =====================
+function savePurchase() {
+  const dateEl = document.getElementById('pDate');
+  const codeEl = document.getElementById('pCode');
+  const nameEl = document.getElementById('pName');
+  const qtyEl = document.getElementById('pQty');
+  const costEl = document.getElementById('pUnitCost');
+  if (!validateDate(dateEl) || !codeEl.value.trim() || !nameEl.value.trim() || !validateInt(qtyEl) || !validatePositive(costEl)) {
+    toast('Lütfen zorunlu alanları doğru doldurun!', 'error');
+    return;
+  }
+  const data = {
+    id: editingId && editingType === 'purchase' ? editingId : uid(),
+    date: dateEl.value,
+    code: codeEl.value.trim().toUpperCase(),
+    name: nameEl.value.trim(),
+    quantity: parseInt(qtyEl.value),
+    unitCost: parseFloat(costEl.value),
+    totalCost: parseInt(qtyEl.value) * parseFloat(costEl.value),
+    supplier: document.getElementById('pSupplier').value.trim(),
+    note: document.getElementById('pNote').value.trim()
+  };
+  if (editingId && editingType === 'purchase') {
+    const idx = state.purchases.findIndex(p => p.id === editingId);
+    if (idx >= 0) state.purchases[idx] = data;
+    toast('Alış kaydı güncellendi.', 'success');
+  } else {
+    state.purchases.push(data);
+    toast('Alış kaydı eklendi.', 'success');
+  }
+  savePurchases();
+  recalcProducts();
+  resetPurchaseForm();
+  renderPurchases();
+}
+function resetPurchaseForm() {
+  document.getElementById('purchaseForm').reset();
+  document.getElementById('pDate').value = today();
+  document.getElementById('pTotalCost').textContent = '0,00 ₺';
+  document.querySelectorAll('#purchaseForm input, #purchaseForm select').forEach(el => showError(el, false));
+  editingId = null; editingType = null;
+  document.getElementById('pSaveBtn').innerHTML = '<i class="fas fa-save"></i> Kaydet';
+}
+function editPurchase(id) {
+  const p = state.purchases.find(x => x.id === id);
+  if (!p) return;
+  editingId = id; editingType = 'purchase';
+  document.getElementById('pDate').value = p.date;
+  document.getElementById('pCode').value = p.code;
+  document.getElementById('pName').value = p.name;
+  document.getElementById('pQty').value = p.quantity;
+  document.getElementById('pUnitCost').value = p.unitCost;
+  document.getElementById('pSupplier').value = p.supplier || '';
+  document.getElementById('pNote').value = p.note || '';
+  calcPurchaseTotal();
+  document.getElementById('pSaveBtn').innerHTML = '<i class="fas fa-sync"></i> Güncelle';
+  toast('Düzenleme modu: Kaydı güncelleyin.', 'info');
+}
+function deletePurchase(id) {
+  openModal('Alış Kaydını Sil', 'Bu alış kaydını silmek istediğinize emin misiniz?', () => {
+    state.purchases = state.purchases.filter(p => p.id !== id);
+    savePurchases();
+    recalcProducts();
+    renderPurchases();
+    toast('Alış kaydı silindi.', 'warning');
+  });
+}
+function clearPurchaseFilters() {
+  document.getElementById('pSearch').value = '';
+  document.getElementById('pFilterStart').value = '';
+  document.getElementById('pFilterEnd').value = '';
+  renderPurchases();
+}
+function renderPurchases() {
+  let data = [...state.purchases];
+  const search = document.getElementById('pSearch').value.trim().toUpperCase();
+  const start = document.getElementById('pFilterStart').value;
+  const end = document.getElementById('pFilterEnd').value;
+  if (search) data = data.filter(p => p.code.includes(search) || (p.name && p.name.toUpperCase().includes(search)));
+  if (start) data = data.filter(p => p.date >= start);
+  if (end) data = data.filter(p => p.date <= end);
+  // Sort
+  const {col,asc} = sortState.purchases;
+  data.sort((a,b) => {
+    let av = a[col], bv = b[col];
+    if (col === 'date') { av = a.date; bv = b.date; }
+    if (typeof av === 'string') return asc ? av.localeCompare(bv) : bv.localeCompare(av);
+    return asc ? av - bv : bv - av;
+  });
+  const total = data.reduce((s,p) => s + p.totalCost, 0);
+  const totalQty = data.reduce((s,p) => s + p.quantity, 0);
+  // Pagination
+  const totalPages = Math.ceil(data.length / PAGE_SIZE) || 1;
+  if (pagination.purchases > totalPages) pagination.purchases = totalPages;
+  const startIdx = (pagination.purchases - 1) * PAGE_SIZE;
+  const pageData = data.slice(startIdx, startIdx + PAGE_SIZE);
+  const tbody = document.querySelector('#purchasesTable tbody');
+  if (pageData.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="8" class="empty-state"><i class="fas fa-inbox"></i><p>Henüz kayıt bulunmamaktadır.</p></td></tr>';
+  } else {
+    tbody.innerHTML = pageData.map(p => `
+      <tr>
+        <td>${formatDate(p.date)}</td>
+        <td><strong>${p.code}</strong></td>
+        <td>${p.name}</td>
+        <td>${formatInt(p.quantity)}</td>
+        <td>${formatTL(p.unitCost)}</td>
+        <td><strong>${formatTL(p.totalCost)}</strong></td>
+        <td>${p.supplier || '-'}</td>
+        <td>
+          <div class="action-btns">
+            <button class="action-btn edit" onclick="editPurchase('${p.id}')" title="Düzenle"><i class="fas fa-pen"></i></button>
+            <button class="action-btn delete" onclick="deletePurchase('${p.id}')" title="Sil"><i class="fas fa-trash"></i></button>
+          </div>
+        </td>
+      </tr>
+    `).join('') + `
+      <tr class="total-row">
+        <td colspan="3"><strong>TOPLAM</strong></td>
+        <td><strong>${formatInt(totalQty)}</strong></td>
+        <td>-</td>
+        <td><strong>${formatTL(total)}</strong></td>
+        <td colspan="2"></td>
+      </tr>
+    `;
+  }
+  renderPagination('purchasesPagination', totalPages, pagination.purchases, (p) => { pagination.purchases = p; renderPurchases(); });
+}
+
+// ===================== SALES =====================
+function populateSaleCodes() {
+  const sel = document.getElementById('sCode');
+  const current = sel.value;
+  sel.innerHTML = '<option value="">-- Stoktan Seçin --</option>';
+  const codes = Object.keys(state.products).sort();
+  for (const code of codes) {
+    const pr = state.products[code];
+    if (pr.currentStock > 0) {
+      const opt = document.createElement('option');
+      opt.value = code;
+      opt.textContent = code + ' - ' + pr.name + ' (Stok: ' + pr.currentStock + ')';
+      sel.appendChild(opt);
+    }
+  }
+  if (current && state.products[current] && state.products[current].currentStock > 0) sel.value = current;
+}
+function saveSale() {
+  const dateEl = document.getElementById('sDate');
+  const codeEl = document.getElementById('sCode');
+  const qtyEl = document.getElementById('sQty');
+  const priceEl = document.getElementById('sUnitPrice');
+  if (!validateDate(dateEl) || !codeEl.value || !validateInt(qtyEl) || !validatePositive(priceEl)) {
+    toast('Lütfen zorunlu alanları doğru doldurun!', 'error');
+    return;
+  }
+  const code = codeEl.value;
+  const prod = state.products[code];
+  const qty = parseInt(qtyEl.value);
+  const availableStock = getAvailableStock(code);
+  if (!prod || qty > availableStock) {
+    toast('Stok yetersiz! Mevcut stok: ' + availableStock + ' adet.', 'error');
+    return;
+  }
+  const unitPrice = parseFloat(priceEl.value);
+  const costInfo = getFifoSaleCost(code, qty, editingType === 'sale' ? editingId : null);
+  const unitCost = costInfo.unitCost;
+  const data = {
+    id: editingId && editingType === 'sale' ? editingId : uid(),
+    date: dateEl.value,
+    code: code,
+    quantity: qty,
+    unitPrice: unitPrice,
+    totalPrice: qty * unitPrice,
+    unitCost: unitCost,
+    totalCost: costInfo.totalCost,
+    profit: (qty * unitPrice) - costInfo.totalCost,
+    customer: document.getElementById('sCustomer').value.trim(),
+    channel: document.getElementById('sChannel').value,
+    note: document.getElementById('sNote').value.trim()
+  };
+  if (editingId && editingType === 'sale') {
+    const idx = state.sales.findIndex(s => s.id === editingId);
+    if (idx >= 0) state.sales[idx] = data;
+    toast('Satış kaydı güncellendi.', 'success');
+  } else {
+    state.sales.push(data);
+    toast('Satış kaydı eklendi.', 'success');
+  }
+  saveSales();
+  recalcProducts();
+  resetSalesForm();
+  renderSales();
+}
+function resetSalesForm() {
+  document.getElementById('salesForm').reset();
+  document.getElementById('sDate').value = today();
+  document.getElementById('sCurrentStock').textContent = '-';
+  document.getElementById('sTotalPrice').textContent = '0,00 ₺';
+  document.getElementById('sTotalCost').textContent = '0,00 ₺';
+  document.getElementById('sProfit').textContent = '0,00 ₺';
+  document.querySelectorAll('#salesForm input, #salesForm select').forEach(el => showError(el, false));
+  editingId = null; editingType = null;
+  document.getElementById('sSaveBtn').innerHTML = '<i class="fas fa-save"></i> Kaydet';
+  populateSaleCodes();
+}
+function editSale(id) {
+  const s = state.sales.find(x => x.id === id);
+  if (!s) return;
+  editingId = id; editingType = 'sale';
+  document.getElementById('sDate').value = s.date;
+  populateSaleCodes();
+  document.getElementById('sCode').value = s.code;
+  onSaleCodeChange();
+  document.getElementById('sQty').value = s.quantity;
+  document.getElementById('sUnitPrice').value = s.unitPrice;
+  document.getElementById('sCustomer').value = s.customer || '';
+  document.getElementById('sChannel').value = s.channel || 'Bayi';
+  document.getElementById('sNote').value = s.note || '';
+  calcSaleTotals();
+  document.getElementById('sSaveBtn').innerHTML = '<i class="fas fa-sync"></i> Güncelle';
+  toast('Düzenleme modu: Kaydı güncelleyin.', 'info');
+}
+function deleteSale(id) {
+  openModal('Satış Kaydını Sil', 'Bu satış kaydını silmek istediğinize emin misiniz?', () => {
+    state.sales = state.sales.filter(s => s.id !== id);
+    saveSales();
+    recalcProducts();
+    renderSales();
+    toast('Satış kaydı silindi.', 'warning');
+  });
+}
+function clearSalesFilters() {
+  document.getElementById('sSearch').value = '';
+  document.getElementById('sFilterStart').value = '';
+  document.getElementById('sFilterEnd').value = '';
+  renderSales();
+}
+function renderSales() {
+  let data = [...state.sales];
+  const search = document.getElementById('sSearch').value.trim().toUpperCase();
+  const start = document.getElementById('sFilterStart').value;
+  const end = document.getElementById('sFilterEnd').value;
+  if (search) data = data.filter(s => s.code.includes(search));
+  if (start) data = data.filter(s => s.date >= start);
+  if (end) data = data.filter(s => s.date <= end);
+  const {col,asc} = sortState.sales;
+  data.sort((a,b) => {
+    let av = a[col], bv = b[col];
+    if (col === 'date') { av = a.date; bv = b.date; }
+    if (typeof av === 'string') return asc ? av.localeCompare(bv) : bv.localeCompare(av);
+    return asc ? av - bv : bv - av;
+  });
+  const totalPrice = data.reduce((s,x) => s + x.totalPrice, 0);
+  const totalCost = data.reduce((s,x) => s + x.totalCost, 0);
+  const totalProfit = data.reduce((s,x) => s + x.profit, 0);
+  const totalQty = data.reduce((s,x) => s + x.quantity, 0);
+  const totalPages = Math.ceil(data.length / PAGE_SIZE) || 1;
+  if (pagination.sales > totalPages) pagination.sales = totalPages;
+  const startIdx = (pagination.sales - 1) * PAGE_SIZE;
+  const pageData = data.slice(startIdx, startIdx + PAGE_SIZE);
+  const tbody = document.querySelector('#salesTable tbody');
+  if (pageData.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="10" class="empty-state"><i class="fas fa-inbox"></i><p>Henüz kayıt bulunmamaktadır.</p></td></tr>';
+  } else {
+    tbody.innerHTML = pageData.map(s => `
+      <tr>
+        <td>${formatDate(s.date)}</td>
+        <td><strong>${s.code}</strong></td>
+        <td>${formatInt(s.quantity)}</td>
+        <td>${formatTL(s.unitPrice)}</td>
+        <td><strong>${formatTL(s.totalPrice)}</strong></td>
+        <td>${formatTL(s.totalCost)}</td>
+        <td class="${s.profit >= 0 ? 'profit' : 'loss'}"><strong>${formatTL(s.profit)}</strong></td>
+        <td>${s.customer || '-'}</td>
+        <td><span class="badge badge-info">${s.channel}</span></td>
+        <td>
+          <div class="action-btns">
+            <button class="action-btn edit" onclick="editSale('${s.id}')" title="Düzenle"><i class="fas fa-pen"></i></button>
+            <button class="action-btn delete" onclick="deleteSale('${s.id}')" title="Sil"><i class="fas fa-trash"></i></button>
+          </div>
+        </td>
+      </tr>
+    `).join('') + `
+      <tr class="total-row">
+        <td colspan="2"><strong>TOPLAM</strong></td>
+        <td><strong>${formatInt(totalQty)}</strong></td>
+        <td>-</td>
+        <td><strong>${formatTL(totalPrice)}</strong></td>
+        <td><strong>${formatTL(totalCost)}</strong></td>
+        <td class="${totalProfit >= 0 ? 'profit' : 'loss'}"><strong>${formatTL(totalProfit)}</strong></td>
+        <td colspan="3"></td>
+      </tr>
+    `;
+  }
+  renderPagination('salesPagination', totalPages, pagination.sales, (p) => { pagination.sales = p; renderSales(); });
+  // Channel chart
+  renderChannelChart(data);
+}
+
+// ===================== EXPENSES =====================
+function populateExpenseCats() {
+  const sel = document.getElementById('eFilterCat');
+  sel.innerHTML = '<option value="">Tümü</option>';
+  for (const c of EXPENSE_CATS) {
+    const opt = document.createElement('option');
+    opt.value = c; opt.textContent = c;
+    sel.appendChild(opt);
+  }
+}
+function saveExpense() {
+  const dateEl = document.getElementById('eDate');
+  const catEl = document.getElementById('eCategory');
+  const amountEl = document.getElementById('eAmount');
+  if (!validateDate(dateEl) || !catEl.value || !validatePositive(amountEl)) {
+    toast('Lütfen zorunlu alanları doğru doldurun!', 'error');
+    return;
+  }
+  const data = {
+    id: editingId && editingType === 'expense' ? editingId : uid(),
+    date: dateEl.value,
+    category: catEl.value,
+    description: document.getElementById('eDesc').value.trim(),
+    amount: parseFloat(amountEl.value),
+    paymentMethod: document.getElementById('ePayment').value,
+    receiptNo: document.getElementById('eReceipt').value.trim()
+  };
+  if (editingId && editingType === 'expense') {
+    const idx = state.expenses.findIndex(e => e.id === editingId);
+    if (idx >= 0) state.expenses[idx] = data;
+    toast('Gider kaydı güncellendi.', 'success');
+  } else {
+    state.expenses.push(data);
+    toast('Gider kaydı eklendi.', 'success');
+  }
+  saveExpenses();
+  resetExpenseForm();
+  renderExpenses();
+}
+function resetExpenseForm() {
+  document.getElementById('expenseForm').reset();
+  document.getElementById('eDate').value = today();
+  document.querySelectorAll('#expenseForm input, #expenseForm select').forEach(el => showError(el, false));
+  editingId = null; editingType = null;
+  document.getElementById('eSaveBtn').innerHTML = '<i class="fas fa-save"></i> Kaydet';
+}
+function editExpense(id) {
+  const e = state.expenses.find(x => x.id === id);
+  if (!e) return;
+  editingId = id; editingType = 'expense';
+  document.getElementById('eDate').value = e.date;
+  document.getElementById('eCategory').value = e.category;
+  document.getElementById('eDesc').value = e.description || '';
+  document.getElementById('eAmount').value = e.amount;
+  document.getElementById('ePayment').value = e.paymentMethod || 'Nakit';
+  document.getElementById('eReceipt').value = e.receiptNo || '';
+  document.getElementById('eSaveBtn').innerHTML = '<i class="fas fa-sync"></i> Güncelle';
+  toast('Düzenleme modu: Kaydı güncelleyin.', 'info');
+}
+function deleteExpense(id) {
+  openModal('Gider Kaydını Sil', 'Bu gider kaydını silmek istediğinize emin misiniz?', () => {
+    state.expenses = state.expenses.filter(e => e.id !== id);
+    saveExpenses();
+    renderExpenses();
+    toast('Gider kaydı silindi.', 'warning');
+  });
+}
+function clearExpenseFilters() {
+  document.getElementById('eFilterCat').value = '';
+  document.getElementById('eFilterStart').value = '';
+  document.getElementById('eFilterEnd').value = '';
+  renderExpenses();
+}
+function renderExpenses() {
+  let data = [...state.expenses];
+  const cat = document.getElementById('eFilterCat').value;
+  const start = document.getElementById('eFilterStart').value;
+  const end = document.getElementById('eFilterEnd').value;
+  if (cat) data = data.filter(e => e.category === cat);
+  if (start) data = data.filter(e => e.date >= start);
+  if (end) data = data.filter(e => e.date <= end);
+  const {col,asc} = sortState.expenses;
+  data.sort((a,b) => {
+    let av = a[col], bv = b[col];
+    if (col === 'date') { av = a.date; bv = b.date; }
+    if (typeof av === 'string') return asc ? av.localeCompare(bv) : bv.localeCompare(av);
+    return asc ? av - bv : bv - av;
+  });
+  const total = data.reduce((s,e) => s + e.amount, 0);
+  const totalPages = Math.ceil(data.length / PAGE_SIZE) || 1;
+  if (pagination.expenses > totalPages) pagination.expenses = totalPages;
+  const startIdx = (pagination.expenses - 1) * PAGE_SIZE;
+  const pageData = data.slice(startIdx, startIdx + PAGE_SIZE);
+  const tbody = document.querySelector('#expensesTable tbody');
+  if (pageData.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6" class="empty-state"><i class="fas fa-inbox"></i><p>Henüz kayıt bulunmamaktadır.</p></td></tr>';
+  } else {
+    tbody.innerHTML = pageData.map(e => `
+      <tr>
+        <td>${formatDate(e.date)}</td>
+        <td><span class="badge badge-secondary">${e.category}</span></td>
+        <td>${e.description || '-'}</td>
+        <td><strong>${formatTL(e.amount)}</strong></td>
+        <td>${e.paymentMethod}</td>
+        <td>
+          <div class="action-btns">
+            <button class="action-btn edit" onclick="editExpense('${e.id}')" title="Düzenle"><i class="fas fa-pen"></i></button>
+            <button class="action-btn delete" onclick="deleteExpense('${e.id}')" title="Sil"><i class="fas fa-trash"></i></button>
+          </div>
+        </td>
+      </tr>
+    `).join('') + `
+      <tr class="total-row">
+        <td colspan="3"><strong>TOPLAM</strong></td>
+        <td><strong>${formatTL(total)}</strong></td>
+        <td colspan="2"></td>
+      </tr>
+    `;
+  }
+  renderPagination('expensesPagination', totalPages, pagination.expenses, (p) => { pagination.expenses = p; renderExpenses(); });
+  // Expense summary and chart
+  renderExpenseSummary(data);
+  renderExpensePieChart(data);
+}
+
+// ===================== DASHBOARD =====================
+function renderDashboard() {
+  recalcProducts();
+  const now = new Date();
+  const thisMonthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0];
+  const thisMonthEnd = new Date(now.getFullYear(), now.getMonth()+1, 0).toISOString().split('T')[0];
+  const thisYearStart = now.getFullYear() + '-01-01';
+  const thisYearEnd = now.getFullYear() + '-12-31';
+
+  const totalStockValue = Object.values(state.products).reduce((s,p) => s + p.stockValue, 0);
+  const totalStockQty = Object.values(state.products).reduce((s,p) => s + p.currentStock, 0);
+
+  const salesThisMonth = state.sales.filter(s => s.date >= thisMonthStart && s.date <= thisMonthEnd);
+  const revenueThisMonth = salesThisMonth.reduce((s,x) => s + x.totalPrice, 0);
+  const expensesThisMonth = state.expenses.filter(e => e.date >= thisMonthStart && e.date <= thisMonthEnd);
+  const expenseThisMonth = expensesThisMonth.reduce((s,e) => s + e.amount, 0);
+  const profitThisMonth = salesThisMonth.reduce((s,x) => s + x.profit, 0) - expenseThisMonth;
+
+  const salesThisYear = state.sales.filter(s => s.date >= thisYearStart && s.date <= thisYearEnd);
+  const revenueThisYear = salesThisYear.reduce((s,x) => s + x.totalPrice, 0);
+  const expensesThisYear = state.expenses.filter(e => e.date >= thisYearStart && e.date <= thisYearEnd);
+  const expenseThisYear = expensesThisYear.reduce((s,e) => s + e.amount, 0);
+  const profitThisYear = salesThisYear.reduce((s,x) => s + x.profit, 0) - expenseThisYear;
+
+  const totalRevenue = state.sales.reduce((s,x) => s + x.totalPrice, 0);
+  const totalExpense = state.expenses.reduce((s,e) => s + e.amount, 0);
+  const totalProfit = state.sales.reduce((s,x) => s + x.profit, 0) - totalExpense;
+  const totalPurchaseQty = state.purchases.reduce((s,p) => s + p.quantity, 0);
+  const totalSaleQty = state.sales.reduce((s,x) => s + x.quantity, 0);
+
+  // Growth
+  const lastMonthStart = new Date(now.getFullYear(), now.getMonth()-1, 1).toISOString().split('T')[0];
+  const lastMonthEnd = new Date(now.getFullYear(), now.getMonth(), 0).toISOString().split('T')[0];
+  const salesLastMonth = state.sales.filter(s => s.date >= lastMonthStart && s.date <= lastMonthEnd);
+  const revenueLastMonth = salesLastMonth.reduce((s,x) => s + x.totalPrice, 0);
+  const growth = revenueLastMonth > 0 ? ((revenueThisMonth - revenueLastMonth) / revenueLastMonth * 100) : 0;
+
+  // Avg sale
+  const avgSale = totalSaleQty > 0 ? totalRevenue / totalSaleQty : 0;
+
+  // Best channel
+  const channelRevenue = {};
+  for (const s of state.sales) { channelRevenue[s.channel] = (channelRevenue[s.channel] || 0) + s.totalPrice; }
+  const bestChannel = Object.entries(channelRevenue).sort((a,b) => b[1]-a[1])[0];
+
+  // Stock turnover
+  const avgStock = totalPurchaseQty > 0 ? totalStockQty / 2 : 0;
+  const turnover = avgStock > 0 ? totalSaleQty / avgStock : 0;
+
+  const kpis = [
+    { icon:'blue', label:'Toplam Stok Değeri', value:formatTL(totalStockValue) },
+    { icon:'green', label:'Bu Ay Gelir', value:formatTL(revenueThisMonth) },
+    { icon:'red', label:'Bu Ay Gider', value:formatTL(expenseThisMonth) },
+    { icon:'orange', label:'Bu Ay Net Kâr', value:formatTL(profitThisMonth), cls: profitThisMonth >= 0 ? 'profit' : 'loss' },
+    { icon:'purple', label:'Bu Yıl Gelir', value:formatTL(revenueThisYear) },
+    { icon:'teal', label:'Bu Yıl Gider', value:formatTL(expenseThisYear) },
+    { icon:'indigo', label:'Bu Yıl Net Kâr', value:formatTL(profitThisYear), cls: profitThisYear >= 0 ? 'profit' : 'loss' },
+    { icon:'yellow', label:'Toplam Alış Adedi', value:formatInt(totalPurchaseQty) },
+    { icon:'green', label:'Toplam Satış Adedi', value:formatInt(totalSaleQty) },
+    { icon:'blue', label:'Mevcut Stok Adedi', value:formatInt(totalStockQty) },
+    { icon:'purple', label:'Aylık Büyüme', value:(growth >= 0 ? '+' : '') + growth.toFixed(1) + '%', cls: growth >= 0 ? 'profit' : 'loss' },
+    { icon:'orange', label:'Ort. Satış Tutarı', value:formatTL(avgSale) },
+    { icon:'teal', label:'En İyi Kanal', value:bestChannel ? bestChannel[0] : '-' },
+    { icon:'indigo', label:'Stok Devir Hızı', value:turnover.toFixed(2) + 'x' },
+  ];
+  document.getElementById('dashboardKPIs').innerHTML = kpis.map(k => `
+    <div class="kpi-card">
+      <div class="kpi-icon ${k.icon}"><i class="fas fa-${k.icon==='blue'?'box':k.icon==='green'?'arrow-trend-up':k.icon==='red'?'arrow-trend-down':k.icon==='orange'?'coins':k.icon==='purple'?'chart-line':k.icon==='teal'?'truck':k.icon==='indigo'?'sync-alt':k.icon==='yellow'?'warehouse':'dollar-sign'}"></i></div>
+      <div>
+        <div class="kpi-label">${k.label}</div>
+        <div class="kpi-value ${k.cls || ''}">${k.value}</div>
+      </div>
+    </div>
+  `).join('');
+
+  // Recent transactions
+  const allTx = [
+    ...state.purchases.map(p => ({...p, type:'Alış', amount:p.totalCost})),
+    ...state.sales.map(s => ({...s, type:'Satış', amount:s.totalPrice}))
+  ].sort((a,b) => b.date.localeCompare(a.date)).slice(0,5);
+  const rtBody = document.querySelector('#recentTransactionsTable tbody');
+  if (allTx.length === 0) {
+    rtBody.innerHTML = '<tr><td colspan="4" class="empty-state"><i class="fas fa-inbox"></i><p>Henüz işlem bulunmamaktadır.</p></td></tr>';
+  } else {
+    rtBody.innerHTML = allTx.map(tx => `
+      <tr>
+        <td>${formatDate(tx.date)}</td>
+        <td><span class="badge ${tx.type==='Alış'?'badge-info':'badge-success'}">${tx.type}</span></td>
+        <td>${tx.code}</td>
+        <td><strong>${formatTL(tx.amount)}</strong></td>
+      </tr>
+    `).join('');
+  }
+
+  // Critical stock
+  const critical = Object.values(state.products).filter(p => p.currentStock <= 10).sort((a,b) => a.currentStock - b.currentStock);
+  const csBody = document.querySelector('#criticalStockTable tbody');
+  if (critical.length === 0) {
+    csBody.innerHTML = '<tr><td colspan="4" class="empty-state"><i class="fas fa-check-circle"></i><p>Kritik stok bulunmamaktadır.</p></td></tr>';
+  } else {
+    csBody.innerHTML = critical.map(p => {
+      const st = getStockStatus(p.currentStock);
+      return `<tr><td><strong>${p.code}</strong></td><td>${p.name}</td><td>${formatInt(p.currentStock)}</td><td><span class="badge ${st.class}">${st.label}</span></td></tr>`;
+    }).join('');
+  }
+
+  // Cash flow chart
+  renderCashFlowChart();
+}
+
+
+// ===================== CHARTS (Canvas) =====================
+function renderCashFlowChart() {
+  const canvas = document.getElementById('cashFlowChart');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = rect.width * dpr; canvas.height = rect.height * dpr;
+  ctx.scale(dpr, dpr);
+  const w = rect.width, h = rect.height;
+  const months = [];
+  const now = new Date();
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    const key = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
+    months.push(key);
+  }
+  const data = months.map(mk => {
+    const sales = state.sales.filter(s => monthKey(s.date) === mk).reduce((sum,s) => sum + s.totalPrice, 0);
+    const exp = state.expenses.filter(e => monthKey(e.date) === mk).reduce((sum,e) => sum + e.amount, 0);
+    return { label: monthLabel(mk), income: sales, expense: exp, net: sales - exp };
+  });
+  const maxVal = Math.max(...data.map(d => Math.max(d.income, d.expense, Math.abs(d.net))), 1);
+  const pad = {top:30,right:20,bottom:40,left:60};
+  const cw = w - pad.left - pad.right, ch = h - pad.top - pad.bottom;
+  const stepX = cw / (data.length - 1 || 1);
+  const scaleY = ch / (maxVal * 1.1);
+  ctx.clearRect(0,0,w,h);
+  // Grid
+  ctx.strokeStyle = '#e5e7eb'; ctx.lineWidth = 1;
+  for (let i = 0; i <= 5; i++) {
+    const y = pad.top + ch - (i * ch / 5);
+    ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(w - pad.right, y); ctx.stroke();
+    ctx.fillStyle = '#6b7280'; ctx.font = '11px sans-serif'; ctx.textAlign = 'right';
+    ctx.fillText(formatTL(maxVal * 1.1 * i / 5).replace(' ₺',''), pad.left - 8, y + 3);
+  }
+  // X labels
+  ctx.textAlign = 'center'; ctx.fillStyle = '#1f2937'; ctx.font = '12px sans-serif';
+  data.forEach((d,i) => {
+    const x = pad.left + (data.length === 1 ? cw/2 : i * stepX);
+    ctx.fillText(d.label, x, h - 10);
+  });
+  // Lines
+  function drawLine(values, color, fill) {
+    ctx.beginPath(); ctx.strokeStyle = color; ctx.lineWidth = 2.5;
+    values.forEach((v,i) => {
+      const x = pad.left + (data.length === 1 ? cw/2 : i * stepX);
+      const y = pad.top + ch - v * scaleY;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+    if (fill) {
+      ctx.lineTo(pad.left + (data.length === 1 ? cw/2 : (values.length-1)*stepX), pad.top + ch);
+      ctx.lineTo(pad.left, pad.top + ch);
+      ctx.closePath();
+      ctx.fillStyle = fill; ctx.fill();
+    }
+    // Points
+    values.forEach((v,i) => {
+      const x = pad.left + (data.length === 1 ? cw/2 : i * stepX);
+      const y = pad.top + ch - v * scaleY;
+      ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI*2); ctx.fillStyle = color; ctx.fill();
+      ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI*2); ctx.strokeStyle = 'white'; ctx.lineWidth = 2; ctx.stroke();
+    });
+  }
+  drawLine(data.map(d => d.income), '#10b981', 'rgba(16,185,129,0.1)');
+  drawLine(data.map(d => d.expense), '#ef4444', 'rgba(239,68,68,0.1)');
+  drawLine(data.map(d => d.net), '#3b82f6', null);
+  // Legend
+  document.getElementById('cashFlowLegend').innerHTML = `
+    <div class="legend-item"><div class="legend-color" style="background:#10b981"></div>Gelir</div>
+    <div class="legend-item"><div class="legend-color" style="background:#ef4444"></div>Gider</div>
+    <div class="legend-item"><div class="legend-color" style="background:#3b82f6"></div>Net</div>
+  `;
+}
+
+function renderChannelChart(data) {
+  const canvas = document.getElementById('channelChart');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = rect.width * dpr; canvas.height = rect.height * dpr;
+  ctx.scale(dpr, dpr);
+  const w = rect.width, h = rect.height;
+  const totals = {};
+  for (const s of data) { totals[s.channel] = (totals[s.channel] || 0) + s.totalPrice; }
+  const entries = Object.entries(totals).sort((a,b) => b[1]-a[1]);
+  if (entries.length === 0) { ctx.clearRect(0,0,w,h); ctx.fillStyle='#6b7280'; ctx.font='14px sans-serif'; ctx.textAlign='center'; ctx.fillText('Veri yok', w/2, h/2); return; }
+  const total = entries.reduce((s,e) => s + e[1], 0);
+  const colors = ['#3b82f6','#10b981','#f59e0b','#ef4444','#8b5cf6','#14b8a6'];
+  const cx = w/2, cy = h/2, r = Math.min(w,h)*0.35;
+  let start = -Math.PI/2;
+  ctx.clearRect(0,0,w,h);
+  entries.forEach((e,i) => {
+    const angle = (e[1]/total) * Math.PI * 2;
+    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.arc(cx,cy,r,start,start+angle); ctx.closePath();
+    ctx.fillStyle = colors[i % colors.length]; ctx.fill();
+    ctx.strokeStyle = 'white'; ctx.lineWidth = 2; ctx.stroke();
+    start += angle;
+  });
+  // Inner circle for donut
+  ctx.beginPath(); ctx.arc(cx,cy,r*0.55,0,Math.PI*2); ctx.fillStyle='white'; ctx.fill();
+  ctx.fillStyle='#1f2937'; ctx.font='bold 14px sans-serif'; ctx.textAlign='center'; ctx.fillText(formatTL(total), cx, cy-5);
+  ctx.fillStyle='#6b7280'; ctx.font='12px sans-serif'; ctx.fillText('Toplam', cx, cy+12);
+  document.getElementById('channelLegend').innerHTML = entries.map((e,i) => `
+    <div class="legend-item"><div class="legend-color" style="background:${colors[i%colors.length]}"></div>${e[0]}: ${formatTL(e[1])} (${(e[1]/total*100).toFixed(1)}%)</div>
+  `).join('');
+}
+
+function renderExpensePieChart(data) {
+  const canvas = document.getElementById('expensePieChart');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = rect.width * dpr; canvas.height = rect.height * dpr;
+  ctx.scale(dpr, dpr);
+  const w = rect.width, h = rect.height;
+  const totals = {};
+  for (const e of data) { totals[e.category] = (totals[e.category] || 0) + e.amount; }
+  const entries = Object.entries(totals).sort((a,b) => b[1]-a[1]);
+  if (entries.length === 0) { ctx.clearRect(0,0,w,h); ctx.fillStyle='#6b7280'; ctx.font='14px sans-serif'; ctx.textAlign='center'; ctx.fillText('Veri yok', w/2, h/2); return; }
+  const total = entries.reduce((s,e) => s + e[1], 0);
+  const colors = ['#ef4444','#f59e0b','#3b82f6','#10b981','#8b5cf6','#14b8a6','#6366f1'];
+  const cx = w/2, cy = h/2, r = Math.min(w,h)*0.35;
+  let start = -Math.PI/2;
+  ctx.clearRect(0,0,w,h);
+  entries.forEach((e,i) => {
+    const angle = (e[1]/total) * Math.PI * 2;
+    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.arc(cx,cy,r,start,start+angle); ctx.closePath();
+    ctx.fillStyle = colors[i % colors.length]; ctx.fill();
+    ctx.strokeStyle = 'white'; ctx.lineWidth = 2; ctx.stroke();
+    start += angle;
+  });
+  ctx.beginPath(); ctx.arc(cx,cy,r*0.55,0,Math.PI*2); ctx.fillStyle='white'; ctx.fill();
+  ctx.fillStyle='#1f2937'; ctx.font='bold 14px sans-serif'; ctx.textAlign='center'; ctx.fillText(formatTL(total), cx, cy-5);
+  ctx.fillStyle='#6b7280'; ctx.font='12px sans-serif'; ctx.fillText('Toplam', cx, cy+12);
+  document.getElementById('expensePieLegend').innerHTML = entries.map((e,i) => `
+    <div class="legend-item"><div class="legend-color" style="background:${colors[i%colors.length]}"></div>${e[0]}: ${formatTL(e[1])} (${(e[1]/total*100).toFixed(1)}%)</div>
+  `).join('');
+}
+
+function renderProfitBarChart(monthlyData) {
+  const canvas = document.getElementById('profitBarChart');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = rect.width * dpr; canvas.height = rect.height * dpr;
+  ctx.scale(dpr, dpr);
+  const w = rect.width, h = rect.height;
+  const pad = {top:30,right:20,bottom:50,left:70};
+  const cw = w - pad.left - pad.right, ch = h - pad.top - pad.bottom;
+  const keys = Object.keys(monthlyData).sort();
+  if (keys.length === 0) { ctx.clearRect(0,0,w,h); ctx.fillStyle='#6b7280'; ctx.font='14px sans-serif'; ctx.textAlign='center'; ctx.fillText('Veri yok', w/2, h/2); return; }
+  const maxVal = Math.max(...keys.map(k => Math.max(monthlyData[k].revenue, monthlyData[k].expense, Math.abs(monthlyData[k].net))), 1);
+  const barW = cw / (keys.length * 3 + 1);
+  const gap = barW;
+  ctx.clearRect(0,0,w,h);
+  // Grid
+  ctx.strokeStyle = '#e5e7eb'; ctx.lineWidth = 1;
+  for (let i = 0; i <= 5; i++) {
+    const y = pad.top + ch - (i * ch / 5);
+    ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(w - pad.right, y); ctx.stroke();
+    ctx.fillStyle = '#6b7280'; ctx.font = '11px sans-serif'; ctx.textAlign = 'right';
+    ctx.fillText(formatTL(maxVal * 1.1 * i / 5).replace(' ₺',''), pad.left - 8, y + 3);
+  }
+  // Bars
+  keys.forEach((k,i) => {
+    const d = monthlyData[k];
+    const x = pad.left + gap + i * (barW * 3 + gap);
+    const h1 = (d.revenue / (maxVal * 1.1)) * ch;
+    const h2 = (d.expense / (maxVal * 1.1)) * ch;
+    const h3 = (Math.abs(d.net) / (maxVal * 1.1)) * ch;
+    // Revenue
+    ctx.fillStyle = '#10b981'; ctx.fillRect(x, pad.top + ch - h1, barW, h1);
+    // Expense
+    ctx.fillStyle = '#ef4444'; ctx.fillRect(x + barW, pad.top + ch - h2, barW, h2);
+    // Net
+    ctx.fillStyle = d.net >= 0 ? '#3b82f6' : '#f59e0b'; ctx.fillRect(x + barW*2, pad.top + ch - h3, barW, h3);
+    // Label
+    ctx.fillStyle = '#1f2937'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(monthLabel(k), x + barW * 1.5, h - 10);
+  });
+  document.getElementById('profitBarLegend').innerHTML = `
+    <div class="legend-item"><div class="legend-color" style="background:#10b981"></div>Gelir</div>
+    <div class="legend-item"><div class="legend-color" style="background:#ef4444"></div>Gider</div>
+    <div class="legend-item"><div class="legend-color" style="background:#3b82f6"></div>Net Kâr</div>
+  `;
+}
+
+// ===================== PROFIT REPORT =====================
+function setProfitThisMonth() {
+  const now = new Date();
+  document.getElementById('rStart').value = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0];
+  document.getElementById('rEnd').value = new Date(now.getFullYear(), now.getMonth()+1, 0).toISOString().split('T')[0];
+  renderProfit();
+}
+function setProfitThisYear() {
+  const now = new Date();
+  document.getElementById('rStart').value = now.getFullYear() + '-01-01';
+  document.getElementById('rEnd').value = now.getFullYear() + '-12-31';
+  renderProfit();
+}
+function setProfitAllTime() {
+  document.getElementById('rStart').value = '';
+  document.getElementById('rEnd').value = '';
+  renderProfit();
+}
+function renderProfit() {
+  const start = document.getElementById('rStart').value;
+  const end = document.getElementById('rEnd').value;
+  let sales = [...state.sales];
+  let expenses = [...state.expenses];
+  if (start) { sales = sales.filter(s => s.date >= start); expenses = expenses.filter(e => e.date >= start); }
+  if (end) { sales = sales.filter(s => s.date <= end); expenses = expenses.filter(e => e.date <= end); }
+  const totalRevenue = sales.reduce((s,x) => s + x.totalPrice, 0);
+  const totalCost = sales.reduce((s,x) => s + x.totalCost, 0);
+  const totalExpense = expenses.reduce((s,e) => s + e.amount, 0);
+  const grossProfit = totalRevenue - totalCost;
+  const netProfit = grossProfit - totalExpense;
+  const margin = totalRevenue > 0 ? (netProfit / totalRevenue * 100) : 0;
+
+  document.getElementById('profitSummary').innerHTML = `
+    <div class="summary-box"><div class="sb-label">Toplam Satış Geliri</div><div class="sb-value">${formatTL(totalRevenue)}</div></div>
+    <div class="summary-box"><div class="sb-label">Toplam Satılan Maliyet</div><div class="sb-value">${formatTL(totalCost)}</div></div>
+    <div class="summary-box profit"><div class="sb-label">BRÜT KR</div><div class="sb-value">${formatTL(grossProfit)}</div></div>
+    <div class="summary-box loss"><div class="sb-label">Toplam İşletme Giderleri</div><div class="sb-value">${formatTL(totalExpense)}</div></div>
+    <div class="summary-box ${netProfit >= 0 ? 'profit' : 'loss'}"><div class="sb-label">NET KR / ZARAR</div><div class="sb-value">${formatTL(netProfit)}</div></div>
+    <div class="summary-box ${margin >= 0 ? 'profit' : 'loss'}"><div class="sb-label">Kâr Marjı</div><div class="sb-value">${margin.toFixed(2)}%</div></div>
+  `;
+
+  // Monthly data
+  const monthly = {};
+  for (const s of sales) {
+    const mk = monthKey(s.date);
+    if (!monthly[mk]) monthly[mk] = { revenue:0, cost:0, expense:0, net:0 };
+    monthly[mk].revenue += s.totalPrice;
+    monthly[mk].cost += s.totalCost;
+  }
+  for (const e of expenses) {
+    const mk = monthKey(e.date);
+    if (!monthly[mk]) monthly[mk] = { revenue:0, cost:0, expense:0, net:0 };
+    monthly[mk].expense += e.amount;
+  }
+  for (const mk in monthly) {
+    const d = monthly[mk];
+    d.net = d.revenue - d.cost - d.expense;
+  }
+  renderProfitBarChart(monthly);
+
+  // Monthly table
+  const keys = Object.keys(monthly).sort();
+  const mtBody = document.querySelector('#monthlyTable tbody');
+  if (keys.length === 0) {
+    mtBody.innerHTML = '<tr><td colspan="7" class="empty-state"><i class="fas fa-inbox"></i><p>Seçili aralıkta veri bulunmamaktadır.</p></td></tr>';
+  } else {
+    mtBody.innerHTML = keys.map(mk => {
+      const d = monthly[mk];
+      const gross = d.revenue - d.cost;
+      const net = gross - d.expense;
+      const marj = d.revenue > 0 ? (net / d.revenue * 100) : 0;
+      return `<tr>
+        <td><strong>${monthLabel(mk)}</strong></td>
+        <td>${formatTL(d.revenue)}</td>
+        <td>${formatTL(d.cost)}</td>
+        <td class="${gross >= 0 ? 'profit' : 'loss'}"><strong>${formatTL(gross)}</strong></td>
+        <td>${formatTL(d.expense)}</td>
+        <td class="${net >= 0 ? 'profit' : 'loss'}"><strong>${formatTL(net)}</strong></td>
+        <td>${marj.toFixed(2)}%</td>
+      </tr>`;
+    }).join('');
+  }
+
+  // Top products by quantity
+  const prodQty = {};
+  for (const s of sales) { prodQty[s.code] = (prodQty[s.code] || 0) + s.quantity; }
+  const topQty = Object.entries(prodQty).sort((a,b) => b[1]-a[1]).slice(0,5);
+  const tpBody = document.querySelector('#topProductsTable tbody');
+  if (topQty.length === 0) {
+    tpBody.innerHTML = '<tr><td colspan="4" class="empty-state"><i class="fas fa-inbox"></i><p>Veri yok.</p></td></tr>';
+  } else {
+    tpBody.innerHTML = topQty.map((e,i) => {
+      const rev = sales.filter(s => s.code === e[0]).reduce((s,x) => s + x.totalPrice, 0);
+      return `<tr><td>${i+1}</td><td><strong>${e[0]}</strong></td><td>${formatInt(e[1])}</td><td>${formatTL(rev)}</td></tr>`;
+    }).join('');
+  }
+
+  // Top products by profit
+  const prodProfit = {};
+  for (const s of sales) { prodProfit[s.code] = (prodProfit[s.code] || 0) + s.profit; }
+  const topProfit = Object.entries(prodProfit).sort((a,b) => b[1]-a[1]).slice(0,5);
+  const tprBody = document.querySelector('#topProfitTable tbody');
+  if (topProfit.length === 0) {
+    tprBody.innerHTML = '<tr><td colspan="4" class="empty-state"><i class="fas fa-inbox"></i><p>Veri yok.</p></td></tr>';
+  } else {
+    tprBody.innerHTML = topProfit.map((e,i) => {
+      const rev = sales.filter(s => s.code === e[0]).reduce((s,x) => s + x.totalPrice, 0);
+      const marj = rev > 0 ? (e[1] / rev * 100) : 0;
+      return `<tr><td>${i+1}</td><td><strong>${e[0]}</strong></td><td class="${e[1]>=0?'profit':'loss'}"><strong>${formatTL(e[1])}</strong></td><td>${marj.toFixed(2)}%</td></tr>`;
+    }).join('');
+  }
+}
+
+// ===================== STOCK =====================
+function renderStock() {
+  recalcProducts();
+  const search = document.getElementById('stockSearch').value.trim().toUpperCase();
+  const statusFilter = document.getElementById('stockFilterStatus').value;
+  let data = Object.values(state.products);
+  if (search) data = data.filter(p => p.code.includes(search) || (p.name && p.name.toUpperCase().includes(search)));
+  if (statusFilter === 'critical') data = data.filter(p => p.currentStock <= 5);
+  else if (statusFilter === 'warning') data = data.filter(p => p.currentStock > 5 && p.currentStock <= 10);
+  else if (statusFilter === 'ok') data = data.filter(p => p.currentStock > 10);
+  data.sort((a,b) => a.code.localeCompare(b.code));
+  const totalPages = Math.ceil(data.length / PAGE_SIZE) || 1;
+  if (pagination.stock > totalPages) pagination.stock = totalPages;
+  const startIdx = (pagination.stock - 1) * PAGE_SIZE;
+  const pageData = data.slice(startIdx, startIdx + PAGE_SIZE);
+  const tbody = document.querySelector('#stockTable tbody');
+  if (pageData.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="9" class="empty-state"><i class="fas fa-inbox"></i><p>Henüz stok kaydı bulunmamaktadır.</p></td></tr>';
+  } else {
+    tbody.innerHTML = pageData.map(p => {
+      const st = getStockStatus(p.currentStock);
+      return `<tr>
+        <td><strong>${p.code}</strong></td>
+        <td>${p.name}</td>
+        <td>${formatInt(p.totalIn)}</td>
+        <td>${formatInt(p.totalOut)}</td>
+        <td><strong>${formatInt(p.currentStock)}</strong></td>
+        <td>${formatTL(p.lastUnitCost)}</td>
+        <td>${formatTL(p.stockValue)}</td>
+        <td><span class="badge ${st.class}">${st.label}</span></td>
+        <td>
+          <div class="action-btns">
+            <button class="action-btn view" onclick="viewStockMovements('${p.code}')" title="Hareketler"><i class="fas fa-eye"></i></button>
+          </div>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+  renderPagination('stockPagination', totalPages, pagination.stock, (p) => { pagination.stock = p; renderStock(); });
+}
+function viewStockMovements(code) {
+  const card = document.getElementById('stockMovementCard');
+  card.style.display = 'block';
+  document.getElementById('stockMovementTitle').textContent = code;
+  const moves = [];
+  for (const p of state.purchases) {
+    if (p.code === code) moves.push({ date:p.date, type:'Giriş', qty:p.quantity, unit:p.unitCost, total:p.totalCost, ref:p.supplier || 'Alış' });
+  }
+  for (const s of state.sales) {
+    if (s.code === code) moves.push({ date:s.date, type:'Çıkış', qty:s.quantity, unit:s.unitPrice, total:s.totalPrice, ref:s.customer || 'Satış' });
+  }
+  moves.sort((a,b) => b.date.localeCompare(a.date));
+  const tbody = document.querySelector('#stockMovementTable tbody');
+  if (moves.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6" class="empty-state"><i class="fas fa-inbox"></i><p>Hareket bulunmamaktadır.</p></td></tr>';
+  } else {
+    tbody.innerHTML = moves.map(m => `<tr>
+      <td>${formatDate(m.date)}</td>
+      <td><span class="badge ${m.type==='Giriş'?'badge-success':'badge-danger'}">${m.type}</span></td>
+      <td>${formatInt(m.qty)}</td>
+      <td>${formatTL(m.unit)}</td>
+      <td>${formatTL(m.total)}</td>
+      <td>${m.ref}</td>
+    </tr>`).join('');
+  }
+  card.scrollIntoView({ behavior:'smooth' });
+}
+function closeStockMovement() {
+  document.getElementById('stockMovementCard').style.display = 'none';
+}
+
+// ===================== EXPENSE SUMMARY =====================
+function renderExpenseSummary(data) {
+  const totals = {};
+  for (const e of data) { totals[e.category] = (totals[e.category] || 0) + e.amount; }
+  const entries = Object.entries(totals).sort((a,b) => b[1]-a[1]);
+  const total = entries.reduce((s,e) => s + e[1], 0);
+  const tbody = document.querySelector('#expenseSummaryTable tbody');
+  if (entries.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="4" class="empty-state"><i class="fas fa-inbox"></i><p>Veri yok.</p></td></tr>';
+  } else {
+    tbody.innerHTML = entries.map(e => {
+      const count = data.filter(x => x.category === e[0]).length;
+      const pct = total > 0 ? (e[1]/total*100).toFixed(1) : 0;
+      return `<tr><td>${e[0]}</td><td>${count}</td><td><strong>${formatTL(e[1])}</strong></td><td>${pct}%</td></tr>`;
+    }).join('');
+  }
+}
+
+// ===================== PAGINATION =====================
+function renderPagination(containerId, totalPages, current, onClick) {
+  const c = document.getElementById(containerId);
+  if (totalPages <= 1) { c.innerHTML = ''; return; }
+  let html = `<button data-page="${current-1}" ${current===1?'disabled':''}><i class="fas fa-chevron-left"></i></button>`;
+  for (let i = 1; i <= totalPages; i++) {
+    if (i === 1 || i === totalPages || (i >= current-2 && i <= current+2)) {
+      html += `<button class="${i===current?'active':''}" data-page="${i}">${i}</button>`;
+    } else if (i === current-3 || i === current+3) {
+      html += `<button disabled>...</button>`;
+    }
+  }
+  html += `<button data-page="${current+1}" ${current===totalPages?'disabled':''}><i class="fas fa-chevron-right"></i></button>`;
+  c.innerHTML = html;
+  c.querySelectorAll('button[data-page]').forEach(btn => {
+    btn.addEventListener('click', () => onClick(parseInt(btn.dataset.page, 10)));
+  });
+}
+
+// ===================== SORT =====================
+function sortTable(type, col) {
+  if (sortState[type].col === col) sortState[type].asc = !sortState[type].asc;
+  else { sortState[type].col = col; sortState[type].asc = true; }
+  if (type === 'purchases') renderPurchases();
+  if (type === 'sales') renderSales();
+  if (type === 'expenses') renderExpenses();
+}
+
+// ===================== CSV EXPORT =====================
+function exportTableCSV(tableId, filename) {
+  const table = document.getElementById(tableId);
+  if (!table) return;
+  let csv = '';
+  const headers = [];
+  table.querySelectorAll('thead th').forEach(th => { if (!th.querySelector('i')) headers.push('"' + th.textContent.trim() + '"'); });
+  csv += headers.join(';') + '\r\n';
+  table.querySelectorAll('tbody tr').forEach(tr => {
+    const cells = [];
+    tr.querySelectorAll('td').forEach((td,i) => {
+      if (i < headers.length) cells.push('"' + td.textContent.trim().replace(/\r?\n/g,' ').replace(/\s+/g,' ') + '"');
+    });
+    if (cells.length === headers.length) csv += cells.join(';') + '\r\n';
+  });
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = filename + '_' + new Date().toISOString().split('T')[0] + '.csv';
+  link.click();
+  toast('CSV dosyası indirildi.', 'success');
+}
+
+// ===================== CAPITAL STRUCTURE =====================
+// Metin alanlarını tabloya güvenli biçimde basmak için HTML özel karakterlerini temizler.
+function escapeText(value) {
+  return String(value ?? '').replace(/[&<>"']/g, (ch) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[ch]));
+}
+
+// Sayısal sermaye alanlarını güvenli pozitif sayıya çevirir.
+function safeAmount(value) {
+  const n = parseFloat(value);
+  return Number.isFinite(n) && n > 0 ? n : 0;
+}
+
+// Sermaye ekranındaki tarih alanlarını ilk açılışta bugüne ayarlar.
+function resetCapitalDates() {
+  const cpDate = document.getElementById('cpDate');
+  const ciDate = document.getElementById('ciDate');
+  if (cpDate && !cpDate.value) cpDate.value = today();
+  if (ciDate && !ciDate.value) ciDate.value = today();
+}
+
+// ERP satış, gider ve stok verilerinden değerleme girdilerini otomatik hesaplar.
+function getFinancialValuationInputs(totalCapital = 0) {
+  recalcProducts();
+  const stockValue = Object.values(state.products).reduce((sum,p) => sum + (p.stockValue || 0), 0);
+  const isUnpaid = (record) => {
+    const status = String(record.paymentStatus || record.status || '').toLowerCase();
+    return record.paid === false || record.isPaid === false || ['unpaid','pending','odenmedi','ödenmedi','bekliyor'].includes(status);
+  };
+  const receivables = state.sales.filter(isUnpaid).reduce((sum,s) => sum + (s.totalPrice || 0), 0);
+  const paidSales = state.sales.filter(s => !isUnpaid(s)).reduce((sum,s) => sum + (s.totalPrice || 0), 0);
+  const payables = state.expenses.filter(isUnpaid).reduce((sum,e) => sum + (e.amount || 0), 0);
+  const paidExpenses = state.expenses.filter(e => !isUnpaid(e)).reduce((sum,e) => sum + (e.amount || 0), 0);
+  const purchaseCashOut = state.purchases.reduce((sum,p) => sum + (p.totalCost || 0), 0);
+  const cash = totalCapital + paidSales - paidExpenses - purchaseCashOut;
+  const companyValue = cash + stockValue + receivables - payables;
+  return { cash, stockValue, receivables, payables, companyValue, paidSales, paidExpenses, purchaseCashOut };
+}
+
+// Ortak sermayesi, pay oranı, hisse sayısı, şirket değeri ve hisse fiyatını tek yerde hesaplar.
+function getCapitalMetrics() {
+  const partners = state.capitalPartners.map(p => ({ ...p, capital:safeAmount(p.capital) }));
+  const totalCapital = partners.reduce((sum,p) => sum + p.capital, 0);
+  const totalShares = totalCapital;
+  const financials = getFinancialValuationInputs(totalCapital);
+  const sharePrice = totalShares > 0 ? financials.companyValue / totalShares : 0;
+  const rows = partners.map(p => ({
+    ...p,
+    sharePercent: totalCapital > 0 ? (p.capital / totalCapital) * 100 : 0,
+    shares: p.capital,
+    currentValue: p.capital * sharePrice
+  }));
+  const lastIncrease = [...state.capitalIncreases].sort((a,b) => (b.date || '').localeCompare(a.date || ''))[0] || null;
+  return { partners:rows, totalCapital, totalShares, sharePrice, financials, lastIncrease };
+}
+
+// Ortak seçim listesini sermaye artırımı formundaki güncel ortaklarla doldurur.
+function populateCapitalPartnerSelect() {
+  const sel = document.getElementById('ciPartner');
+  if (!sel) return;
+  const current = sel.value;
+  sel.innerHTML = '<option value="">-- Ortak Seçin --</option>';
+  state.capitalPartners
+    .slice()
+    .sort((a,b) => a.name.localeCompare(b.name))
+    .forEach(p => {
+      const opt = document.createElement('option');
+      opt.value = p.id;
+      opt.textContent = p.name + ' - ' + formatTL(p.capital);
+      sel.appendChild(opt);
+    });
+  if (current && state.capitalPartners.some(p => p.id === current)) sel.value = current;
+}
+
+// Ortak formunu doğrular ve yeni ortak ekleme veya mevcut ortağı güncelleme işlemini yapar.
+function saveCapitalPartner() {
+  const nameEl = document.getElementById('cpName');
+  const typeEl = document.getElementById('cpType');
+  const amountEl = document.getElementById('cpAmount');
+  const dateEl = document.getElementById('cpDate');
+  if (!nameEl.value.trim() || !typeEl.value || !validatePositive(amountEl) || !validateDate(dateEl)) {
+    toast('Lütfen ortak bilgilerini eksiksiz ve doğru doldurun!', 'error');
+    return;
+  }
+  const data = {
+    id: editingId && editingType === 'capitalPartner' ? editingId : uid(),
+    name: nameEl.value.trim(),
+    type: typeEl.value,
+    capital: safeAmount(amountEl.value),
+    date: dateEl.value,
+    note: document.getElementById('cpNote').value.trim()
+  };
+  if (editingId && editingType === 'capitalPartner') {
+    const idx = state.capitalPartners.findIndex(p => p.id === editingId);
+    if (idx >= 0) state.capitalPartners[idx] = data;
+    toast('Ortak bilgileri güncellendi.', 'success');
+  } else {
+    state.capitalPartners.push(data);
+    state.capitalIncreases.push({ id:uid(), date:data.date, partnerId:data.id, partnerName:data.name, amount:data.capital, note:data.note || 'İlk sermaye katkısı' });
+    saveCapitalIncreases();
+    toast('Ortak eklendi.', 'success');
+  }
+  saveCapitalPartners();
+  resetCapitalPartnerForm();
+  renderCapital();
+}
+
+// Ortak formunu temizler ve düzenleme modundan çıkarır.
+function resetCapitalPartnerForm() {
+  const form = document.getElementById('capitalPartnerForm');
+  if (form) form.reset();
+  editingId = null;
+  editingType = null;
+  document.getElementById('cpDate').value = today();
+  document.getElementById('cpSaveBtn').innerHTML = '<i class="fas fa-save"></i> Kaydet';
+}
+
+// Seçilen ortağı form alanlarına yükleyerek düzenleme modunu başlatır.
+function editCapitalPartner(id) {
+  const p = state.capitalPartners.find(x => x.id === id);
+  if (!p) return;
+  editingId = id;
+  editingType = 'capitalPartner';
+  document.getElementById('cpName').value = p.name;
+  document.getElementById('cpType').value = p.type;
+  document.getElementById('cpAmount').value = p.capital;
+  document.getElementById('cpDate').value = p.date;
+  document.getElementById('cpNote').value = p.note || '';
+  document.getElementById('cpSaveBtn').innerHTML = '<i class="fas fa-save"></i> Güncelle';
+  document.getElementById('capitalPartnerForm').scrollIntoView({ behavior:'smooth' });
+}
+
+// Ortağı ve o ortağa bağlı sermaye artış geçmişini onay alarak siler.
+function deleteCapitalPartner(id) {
+  const p = state.capitalPartners.find(x => x.id === id);
+  if (!p) return;
+  openModal('Ortağı Sil', '<strong>' + escapeText(p.name) + '</strong> adlı ortağı ve bağlı sermaye artış geçmişini silmek istiyor musunuz?', () => {
+    state.capitalPartners = state.capitalPartners.filter(x => x.id !== id);
+    state.capitalIncreases = state.capitalIncreases.filter(x => x.partnerId !== id);
+    saveCapitalPartners();
+    saveCapitalIncreases();
+    renderCapital();
+    toast('Ortak silindi.', 'warning');
+  });
+}
+
+// Sermaye artırımı formunu doğrular, ortağın sermayesini artırır ve geçmiş kaydı oluşturur.
+function saveCapitalIncrease() {
+  const dateEl = document.getElementById('ciDate');
+  const partnerEl = document.getElementById('ciPartner');
+  const amountEl = document.getElementById('ciAmount');
+  if (!validateDate(dateEl) || !partnerEl.value || !validatePositive(amountEl)) {
+    toast('Lütfen sermaye artırımı alanlarını doğru doldurun!', 'error');
+    return;
+  }
+  const partner = state.capitalPartners.find(p => p.id === partnerEl.value);
+  if (!partner) { toast('Seçilen ortak bulunamadı.', 'error'); return; }
+  const amount = safeAmount(amountEl.value);
+  partner.capital = safeAmount(partner.capital) + amount;
+  state.capitalIncreases.push({
+    id: uid(),
+    date: dateEl.value,
+    partnerId: partner.id,
+    partnerName: partner.name,
+    amount,
+    note: document.getElementById('ciNote').value.trim()
+  });
+  saveCapitalPartners();
+  saveCapitalIncreases();
+  resetCapitalIncreaseForm();
+  renderCapital();
+  toast('Sermaye artırımı işlendi.', 'success');
+}
+
+// Sermaye artırımı formunu temizler.
+function resetCapitalIncreaseForm() {
+  const form = document.getElementById('capitalIncreaseForm');
+  if (form) form.reset();
+  document.getElementById('ciDate').value = today();
+  populateCapitalPartnerSelect();
+}
+
+// Sermaye modülü üst KPI kartlarını hesaplanan metriklerle yeniler.
+function renderCapitalKPIs(metrics) {
+  const last = metrics.lastIncrease ? formatTL(metrics.lastIncrease.amount) + ' / ' + formatDate(metrics.lastIncrease.date) : '-';
+  document.getElementById('capitalKPIs').innerHTML = [
+    { icon:'blue', label:'Toplam Sermaye', value:formatTL(metrics.totalCapital) },
+    { icon:'indigo', label:'Toplam Hisse', value:formatInt(metrics.totalShares) },
+    { icon:'green', label:'Güncel Hisse Fiyatı', value:formatTL(metrics.sharePrice) },
+    { icon:'orange', label:'Şirket Değeri', value:formatTL(metrics.financials.companyValue) },
+    { icon:'teal', label:'Toplam Ortak Sayısı', value:formatInt(metrics.partners.length) },
+    { icon:'purple', label:'Son Sermaye Artışı', value:last }
+  ].map(k => `<div class="kpi-card"><div class="kpi-icon ${k.icon}"><i class="fas fa-landmark"></i></div><div><div class="kpi-label">${k.label}</div><div class="kpi-value">${k.value}</div></div></div>`).join('');
+}
+
+// Şirket değeri formülündeki nakit, stok, alacak ve borç kalemlerini ekrana basar.
+function renderCapitalFinancialBreakdown(metrics) {
+  const f = metrics.financials;
+  const items = [
+    ['Nakit', f.cash],
+    ['Stok Değeri', f.stockValue],
+    ['Alacaklar', f.receivables],
+    ['Borçlar', f.payables],
+    ['Satış Nakit Girişi', f.paidSales],
+    ['Gider Nakit Çıkışı', f.paidExpenses],
+    ['Alış Nakit Çıkışı', f.purchaseCashOut],
+    ['Şirket Değeri', f.companyValue]
+  ];
+  document.getElementById('capitalFinancialBreakdown').innerHTML = items.map(([label,value]) => `
+    <div class="capital-breakdown-item">
+      <div class="label">${label}</div>
+      <div class="value">${formatTL(value)}</div>
+    </div>
+  `).join('');
+}
+
+// Ortaklık, pay, hisse ve güncel servet tablosunu yeniler.
+function renderCapitalPartnersTable(metrics) {
+  const tbody = document.querySelector('#capitalPartnersTable tbody');
+  if (metrics.partners.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="9" class="empty-state"><i class="fas fa-inbox"></i><p>Henüz ortak kaydı bulunmamaktadır.</p></td></tr>';
+    return;
+  }
+  tbody.innerHTML = metrics.partners.map(p => `
+    <tr>
+      <td><strong>${escapeText(p.name)}</strong></td>
+      <td><span class="badge badge-info">${escapeText(p.type)}</span></td>
+      <td>${formatTL(p.capital)}</td>
+      <td><strong>%${p.sharePercent.toFixed(2)}</strong></td>
+      <td>${formatInt(p.shares)}</td>
+      <td><strong>${formatTL(p.currentValue)}</strong></td>
+      <td>${formatDate(p.date)}</td>
+      <td>${escapeText(p.note || '-')}</td>
+      <td><div class="action-btns"><button class="action-btn edit" onclick="editCapitalPartner('${p.id}')" title="Düzenle"><i class="fas fa-pen"></i></button><button class="action-btn delete" onclick="deleteCapitalPartner('${p.id}')" title="Sil"><i class="fas fa-trash"></i></button></div></td>
+    </tr>
+  `).join('');
+}
+
+// Sermaye artış geçmişi tablosunu kronolojik olarak yeniler.
+function renderCapitalIncreasesTable() {
+  const tbody = document.querySelector('#capitalIncreasesTable tbody');
+  const data = [...state.capitalIncreases].sort((a,b) => (b.date || '').localeCompare(a.date || ''));
+  if (data.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="4" class="empty-state"><i class="fas fa-inbox"></i><p>Henüz sermaye artışı bulunmamaktadır.</p></td></tr>';
+    return;
+  }
+  tbody.innerHTML = data.map(x => `<tr><td>${formatDate(x.date)}</td><td>${escapeText(x.partnerName || '-')}</td><td><strong>${formatTL(x.amount)}</strong></td><td>${escapeText(x.note || '-')}</td></tr>`).join('');
+}
+
+// Chart.js varsa profesyonel grafik çizer, yoksa aynı veriyi canvas üzerinde basit yedek çizimle gösterir.
+function renderCapitalChart(canvasId, config, fallbackType) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  if (capitalCharts[canvasId]) { capitalCharts[canvasId].destroy(); capitalCharts[canvasId] = null; }
+  if (window.Chart) {
+    capitalCharts[canvasId] = new Chart(canvas, config);
+  } else {
+    drawCapitalFallbackChart(canvas, config.data.labels || [], config.data.datasets?.[0]?.data || [], fallbackType);
+  }
+}
+
+// Chart.js yüklenemediğinde grafik alanının boş kalmaması için hafif canvas grafikleri üretir.
+function drawCapitalFallbackChart(canvas, labels, values, type) {
+  const ctx = canvas.getContext('2d');
+  const rect = canvas.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = rect.width * dpr; canvas.height = rect.height * dpr;
+  ctx.scale(dpr, dpr);
+  const w = rect.width, h = rect.height;
+  ctx.clearRect(0,0,w,h);
+  if (!values.length || values.every(v => !v)) {
+    ctx.fillStyle = '#6b7280'; ctx.textAlign = 'center'; ctx.fillText('Grafik için veri yok', w/2, h/2); return;
+  }
+  const colors = ['#3b82f6','#10b981','#f59e0b','#ef4444','#8b5cf6','#14b8a6'];
+  if (type === 'pie') {
+    const total = values.reduce((s,v) => s + v, 0); let start = -Math.PI/2;
+    values.forEach((v,i) => { const a = (v/total)*Math.PI*2; ctx.beginPath(); ctx.moveTo(w/2,h/2); ctx.arc(w/2,h/2,Math.min(w,h)*0.32,start,start+a); ctx.fillStyle = colors[i%colors.length]; ctx.fill(); start += a; });
+  } else {
+    const max = Math.max(...values, 1); const pad = 36; const cw = w - pad*2; const ch = h - pad*2;
+    ctx.strokeStyle = '#e5e7eb'; ctx.beginPath(); ctx.moveTo(pad,pad); ctx.lineTo(pad,h-pad); ctx.lineTo(w-pad,h-pad); ctx.stroke();
+    if (type === 'line') {
+      ctx.strokeStyle = '#3b82f6'; ctx.lineWidth = 2; ctx.beginPath();
+      values.forEach((v,i) => { const x = pad + (values.length === 1 ? cw/2 : (cw/(values.length-1))*i); const y = h-pad-(v/max)*ch; if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); });
+      ctx.stroke();
+    } else {
+      const bw = cw / values.length * 0.65;
+      values.forEach((v,i) => { const x = pad + (cw/values.length)*i + bw*0.25; const bh = (v/max)*ch; ctx.fillStyle = colors[i%colors.length]; ctx.fillRect(x,h-pad-bh,bw,bh); });
+    }
+  }
+}
+
+// Ortaklık dağılımı, sermaye artışı ve ortak serveti grafiklerini güncel verilerle çizer.
+function renderCapitalCharts(metrics) {
+  const partnerLabels = metrics.partners.map(p => p.name);
+  const partnerShares = metrics.partners.map(p => p.capital);
+  const wealthValues = metrics.partners.map(p => p.currentValue);
+  const increases = [...state.capitalIncreases].sort((a,b) => (a.date || '').localeCompare(b.date || ''));
+  renderCapitalChart('capitalShareChart', {
+    type:'pie',
+    data:{ labels:partnerLabels, datasets:[{ data:partnerShares, backgroundColor:['#3b82f6','#10b981','#f59e0b','#ef4444','#8b5cf6','#14b8a6'] }] },
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom' } } }
+  }, 'pie');
+  renderCapitalChart('capitalIncreaseChart', {
+    type:'line',
+    data:{ labels:increases.map(x => formatDate(x.date)), datasets:[{ label:'Sermaye Artışı', data:increases.map(x => x.amount), borderColor:'#10b981', backgroundColor:'rgba(16,185,129,0.15)', tension:0.35, fill:true }] },
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } }, scales:{ y:{ beginAtZero:true } } }
+  }, 'line');
+  renderCapitalChart('capitalWealthChart', {
+    type:'bar',
+    data:{ labels:partnerLabels, datasets:[{ label:'Güncel Servet', data:wealthValues, backgroundColor:'#f97316' }] },
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } }, scales:{ y:{ beginAtZero:true } } }
+  }, 'bar');
+}
+
+// Sermaye sayfasındaki tüm hesap, tablo, seçim listesi ve grafikleri tek çağrıda yeniler.
+function renderCapital() {
+  resetCapitalDates();
+  populateCapitalPartnerSelect();
+  const metrics = getCapitalMetrics();
+  renderCapitalKPIs(metrics);
+  renderCapitalFinancialBreakdown(metrics);
+  renderCapitalPartnersTable(metrics);
+  renderCapitalIncreasesTable();
+  renderCapitalCharts(metrics);
+}
+
+// ===================== SETTINGS =====================
+function loadSettingsToForm() {
+  const s = state.settings || {};
+  document.getElementById('cName').value = s.companyName || '';
+  document.getElementById('cTax').value = s.taxNumber || '';
+  document.getElementById('cAddress').value = s.address || '';
+  document.getElementById('cPhone').value = s.phone || '';
+}
+function saveCompanyInfo() {
+  state.settings = state.settings || {};
+  state.settings.companyName = document.getElementById('cName').value.trim();
+  state.settings.taxNumber = document.getElementById('cTax').value.trim();
+  state.settings.address = document.getElementById('cAddress').value.trim();
+  state.settings.phone = document.getElementById('cPhone').value.trim();
+  saveSettings();
+  toast('Şirket bilgileri kaydedildi.', 'success');
+}
+function changePassword() {
+  const oldP = document.getElementById('oldPass').value;
+  const newP = document.getElementById('newPass').value;
+  const newP2 = document.getElementById('newPass2').value;
+  const current = state.settings?.password || '1234';
+  if (oldP !== current) { toast('Mevcut şifre hatalı!', 'error'); return; }
+  if (newP.length < 4) { toast('Yeni şifre en az 4 karakter olmalı!', 'error'); return; }
+  if (newP !== newP2) { toast('Yeni şifreler eşleşmiyor!', 'error'); return; }
+  state.settings = state.settings || {};
+  state.settings.password = newP;
+  saveSettings();
+  document.getElementById('passwordForm').reset();
+  toast('Şifre başarıyla değiştirildi.', 'success');
+}
+function backupData() {
+  const data = {
+    purchases: state.purchases,
+    sales: state.sales,
+    expenses: state.expenses,
+    products: state.products,
+    capitalPartners: state.capitalPartners,
+    capitalIncreases: state.capitalIncreases,
+    settings: state.settings,
+    exportDate: new Date().toISOString()
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = 'isletme_yedek_' + new Date().toISOString().split('T')[0] + '.json';
+  link.click();
+  toast('Veriler yedeklendi.', 'success');
+}
+function restoreData(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (data.purchases) state.purchases = data.purchases;
+      if (data.sales) state.sales = data.sales;
+      if (data.expenses) state.expenses = data.expenses;
+      if (data.products) state.products = data.products;
+      if (data.capitalPartners) state.capitalPartners = data.capitalPartners;
+      if (data.capitalIncreases) state.capitalIncreases = data.capitalIncreases;
+      if (data.settings) state.settings = data.settings;
+      saveAll();
+      recalcProducts();
+      toast('Veriler başarıyla geri yüklendi.', 'success');
+      navigate('dashboard');
+    } catch (err) {
+      toast('Dosya okunamadı! Geçerli bir JSON dosyası seçin.', 'error');
+    }
+  };
+  reader.readAsText(file);
+  input.value = '';
+}
+function confirmResetAll() {
+  openModal('Tüm Veriyi Sıfırla', '<strong style="color:#ef4444">Dikkat:</strong> Tüm kayıtlar, stok ve ayarlar kalıcı olarak silinecektir. Bu işlem geri alınamaz!', () => {
+    state.purchases = []; state.sales = []; state.expenses = []; state.products = {}; state.capitalPartners = []; state.capitalIncreases = []; state.settings = {};
+    saveAll();
+    recalcProducts();
+    toast('Tüm veriler sıfırlandı.', 'warning');
+    navigate('dashboard');
+  });
+}
+
+// ===================== EVENT LISTENERS =====================
+function setupEventListeners() {
+  document.getElementById('loginBtn').addEventListener('click', doLogin);
+  document.getElementById('loginForm').addEventListener('keydown', (e) => { if (e.key === 'Enter') doLogin(); });
+}
+
+// ===================== DEMO DATA =====================
+function loadDemoData() {
+  if (state.purchases.length > 0 || state.sales.length > 0 || state.expenses.length > 0) return;
+  const todayStr = today();
+  const y = new Date().getFullYear();
+  const m = String(new Date().getMonth()+1).padStart(2,'0');
+  const prevM = String(new Date().getMonth()).padStart(2,'0');
+  const prevM2 = String(new Date().getMonth() === 0 ? 12 : new Date().getMonth()).padStart(2,'0');
+  const prevY = new Date().getMonth() === 0 ? y-1 : y;
+
+  state.purchases = [
+    { id:uid(), date:y+'-'+m+'-05', code:'OEM-12345', name:'Bosch Yağ Filtresi', quantity:50, unitCost:45.50, totalCost:2275.00, supplier:'Bosch Türkiye', note:'' },
+    { id:uid(), date:y+'-'+m+'-10', code:'OEM-67890', name:'Mann Hava Filtresi', quantity:30, unitCost:62.00, totalCost:1860.00, supplier:'Mann Filter', note:'' },
+    { id:uid(), date:y+'-'+m+'-12', code:'OEM-11111', name:'Mahle Yakıt Filtresi', quantity:40, unitCost:38.75, totalCost:1550.00, supplier:'Mahle Aftermarket', note:'' },
+    { id:uid(), date:y+'-'+m+'-15', code:'OEM-22222', name:'Filtron Polen Filtresi', quantity:60, unitCost:22.00, totalCost:1320.00, supplier:'Filtron Polonya', note:'' },
+    { id:uid(), date:y+'-'+m+'-18', code:'OEM-33333', name:'Wix Yağ Filtresi', quantity:25, unitCost:35.00, totalCost:875.00, supplier:'Wix Filters', note:'' },
+    { id:uid(), date:prevY+'-'+prevM+'-20', code:'OEM-12345', name:'Bosch Yağ Filtresi', quantity:40, unitCost:42.00, totalCost:1680.00, supplier:'Bosch Türkiye', note:'' },
+    { id:uid(), date:prevY+'-'+prevM2+'-08', code:'OEM-67890', name:'Mann Hava Filtresi', quantity:20, unitCost:60.00, totalCost:1200.00, supplier:'Mann Filter', note:'' },
+  ];
+  state.sales = [
+    { id:uid(), date:y+'-'+m+'-08', code:'OEM-12345', quantity:15, unitPrice:75.00, totalPrice:1125.00, unitCost:45.50, totalCost:682.50, profit:442.50, customer:'AutoPart Bayi İstanbul', channel:'Bayi', note:'' },
+    { id:uid(), date:y+'-'+m+'-14', code:'OEM-67890', quantity:10, unitPrice:95.00, totalPrice:950.00, unitCost:62.00, totalCost:620.00, profit:330.00, customer:'Perakende Müşteri', channel:'Perakende', note:'' },
+    { id:uid(), date:y+'-'+m+'-16', code:'OEM-11111', quantity:12, unitPrice:65.00, totalPrice:780.00, unitCost:38.75, totalCost:465.00, profit:315.00, customer:'Filtrex Online', channel:'Online', note:'' },
+    { id:uid(), date:y+'-'+m+'-20', code:'OEM-22222', quantity:20, unitPrice:40.00, totalPrice:800.00, unitCost:22.00, totalCost:440.00, profit:360.00, customer:'OtoParça Telefon', channel:'Telefon', note:'' },
+    { id:uid(), date:y+'-'+m+'-22', code:'OEM-12345', quantity:18, unitPrice:72.00, totalPrice:1296.00, unitCost:45.50, totalCost:819.00, profit:477.00, customer:'AutoPart Bayi Ankara', channel:'Bayi', note:'' },
+    { id:uid(), date:y+'-'+m+'-25', code:'OEM-33333', quantity:10, unitPrice:55.00, totalPrice:550.00, unitCost:35.00, totalCost:350.00, profit:200.00, customer:'Perakende Müşteri', channel:'Perakende', note:'' },
+    { id:uid(), date:prevY+'-'+prevM+'-25', code:'OEM-12345', quantity:20, unitPrice:70.00, totalPrice:1400.00, unitCost:42.00, totalCost:840.00, profit:560.00, customer:'AutoPart Bayi İzmir', channel:'Bayi', note:'' },
+  ];
+  state.expenses = [
+    { id:uid(), date:y+'-'+m+'-01', category:'Depo Kiralama', description:'Aylık depo kira bedeli', amount:3500.00, paymentMethod:'Havale', receiptNo:'KIRA-2024-001' },
+    { id:uid(), date:y+'-'+m+'-03', category:'Nakliye', description:'Tedarikçi sevkiyat ücreti', amount:450.00, paymentMethod:'Nakit', receiptNo:'NAK-001' },
+    { id:uid(), date:y+'-'+m+'-05', category:'Pazarlama', description:'Sosyal medya reklam harcaması', amount:1200.00, paymentMethod:'Kredi Kartı', receiptNo:'REK-001' },
+    { id:uid(), date:y+'-'+m+'-07', category:'Demirbaş', description:'Yeni raf sistemi', amount:850.00, paymentMethod:'Havale', receiptNo:'DEM-001' },
+    { id:uid(), date:y+'-'+m+'-10', category:'Yazılım/Web Sitesi', description:'Web sitesi hosting yenileme', amount:350.00, paymentMethod:'Kredi Kartı', receiptNo:'WEB-001' },
+    { id:uid(), date:y+'-'+m+'-15', category:'Yedek Akçe', description:'Acil durum fonu', amount:500.00, paymentMethod:'Nakit', receiptNo:'YAK-001' },
+    { id:uid(), date:y+'-'+m+'-20', category:'Nakliye', description:'Müşteri sevkiyatı', amount:280.00, paymentMethod:'Nakit', receiptNo:'NAK-002' },
+    { id:uid(), date:prevY+'-'+prevM+'-01', category:'Depo Kiralama', description:'Aylık depo kira bedeli', amount:3500.00, paymentMethod:'Havale', receiptNo:'KIRA-2023-012' },
+    { id:uid(), date:prevY+'-'+prevM+'-10', category:'Pazarlama', description:'Broşür basımı', amount:600.00, paymentMethod:'Nakit', receiptNo:'REK-012' },
+  ];
+  saveAll();
+  recalcProducts();
+}
+
+// ===================== INIT =====================
+document.addEventListener('DOMContentLoaded', () => {
+  init();
+  loadDemoData();
+  if (state.auth && state.auth.loggedIn) {
+    renderDashboard();
+  }
+});
+</script>
+</body>
+</html>
